@@ -30,11 +30,11 @@ public class ShoppingCartPersistenceEntityRepositoryIT {
     @BeforeEach
     public void setup() {
         UUID customerId = CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID.value();
-        if (!customerPersistenceEntityRepository.existsById(customerId)) {
-            customerPersistenceEntity = customerPersistenceEntityRepository.saveAndFlush(
-                    CustomerPersistenceEntityTestDataBuilder.aCustomer().build()
-            );
-        }
+        customerPersistenceEntity = customerPersistenceEntityRepository
+                .findById(customerId)
+                .orElseGet(() -> customerPersistenceEntityRepository.saveAndFlush(
+                        CustomerPersistenceEntityTestDataBuilder.aCustomer().build()
+                ));
     }
 
     @Test
