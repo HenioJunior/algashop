@@ -1,25 +1,25 @@
 package com.henio.algashop.ordering.infrastructure.persistence.shoppingcart;
 
+import com.henio.algashop.ordering.domain.model.commons.Money;
+import com.henio.algashop.ordering.domain.model.commons.Quantity;
 import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
+import com.henio.algashop.ordering.domain.model.product.Product;
+import com.henio.algashop.ordering.domain.model.product.ProductId;
 import com.henio.algashop.ordering.domain.model.product.ProductTestDataBuilder;
 import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCart;
 import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCartItem;
-import com.henio.algashop.ordering.domain.model.commons.Money;
-import com.henio.algashop.ordering.domain.model.product.Product;
-import com.henio.algashop.ordering.domain.model.commons.Quantity;
-import com.henio.algashop.ordering.domain.model.product.ProductId;
 import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCartTestDataBuilder;
-import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceAssembler;
-import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomersPersistenceAdapter;
 import com.henio.algashop.ordering.infrastructure.persistence.SpringDataAuditingConfig;
+import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceAssembler;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceDisassembler;
+import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomersPersistenceAdapter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,7 +36,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
         CustomerPersistenceDisassembler.class,
         SpringDataAuditingConfig.class
 })
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+@Sql(scripts = "classpath:db/clean/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 public class ShoppingCartUpdateAdapterIT {
 
