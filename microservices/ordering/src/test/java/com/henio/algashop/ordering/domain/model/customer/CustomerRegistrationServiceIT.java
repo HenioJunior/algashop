@@ -23,7 +23,7 @@ class CustomerRegistrationServiceIT {
         Customer customer = customerRegistrationService.register(
                 new FullName("John", "Doe"),
                 new BirthDate(LocalDate.of(1991, 7, 5)),
-                new Email("johndoe@email.com"),
+                new Email("johndoe@outlook.com"),
                 new Phone("478-256-2604"),
                 new Document("255-08-0578"),
                 true,
@@ -40,7 +40,7 @@ class CustomerRegistrationServiceIT {
 
         assertThat(customer.id()).isNotNull();
         assertThat(customer.fullName()).isEqualTo(new FullName("John", "Doe"));
-        assertThat(customer.email()).isEqualTo(new Email("johndoe@email.com"));
+        assertThat(customer.email()).isEqualTo(new Email("johndoe@outlook.com"));
         assertThat(customer.birthDate()).isEqualTo(new BirthDate(LocalDate.of(1991, 7, 5)));
         assertThat(customer.phone()).isEqualTo(new Phone("478-256-2604"));
         assertThat(customer.document()).isEqualTo(new Document("255-08-0578"));

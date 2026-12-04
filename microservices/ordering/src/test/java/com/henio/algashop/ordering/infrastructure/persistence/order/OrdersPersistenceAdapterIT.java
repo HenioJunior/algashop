@@ -1,7 +1,6 @@
 package com.henio.algashop.ordering.infrastructure.persistence.order;
 
 
-import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
 import com.henio.algashop.ordering.domain.model.order.Order;
 import com.henio.algashop.ordering.domain.model.order.OrderStatus;
 import com.henio.algashop.ordering.domain.model.order.OrderTestDataBuilder;
@@ -11,12 +10,12 @@ import com.henio.algashop.ordering.infrastructure.persistence.SpringDataAuditing
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceDisassembler;
 import lombok.RequiredArgsConstructor;
 import org.assertj.core.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,18 +33,11 @@ import org.springframework.transaction.annotation.Transactional;
         SpringDataAuditingConfig.class
 })
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@TestPropertySource(properties = "spring.flyway.locations=classpath:db/migration, classpath:db/testData")
 class OrdersPersistenceAdapterIT {
 
     private final OrdersPersistenceAdapter persistenceAdapter;
     private final OrderPersistenceEntityRepository entityRepository;
-    private final CustomersPersistenceAdapter customersPersistenceAdapter;
-
-    @BeforeEach
-    void cleanup() {
-        if(!customersPersistenceAdapter.exists(CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID)){
-            customersPersistenceAdapter.add(CustomerTestDataBuilder.existingCustomer().build());
-        }
-    }
 
     @Test
     void shouldUpdateAndKeepPersistenceEntityState() {

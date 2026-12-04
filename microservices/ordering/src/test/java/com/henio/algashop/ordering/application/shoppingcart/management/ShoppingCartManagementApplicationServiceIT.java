@@ -3,7 +3,9 @@ package com.henio.algashop.ordering.application.shoppingcart.management;
 import com.henio.algashop.ordering.application.shoppingcart.notification.*;
 import com.henio.algashop.ordering.domain.model.commons.Money;
 import com.henio.algashop.ordering.domain.model.commons.Quantity;
-import com.henio.algashop.ordering.domain.model.customer.*;
+import com.henio.algashop.ordering.domain.model.customer.Customer;
+import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
+import com.henio.algashop.ordering.domain.model.customer.Customers;
 import com.henio.algashop.ordering.domain.model.customer.exception.CustomerAlreadyHaveShoppingCartException;
 import com.henio.algashop.ordering.domain.model.customer.exception.CustomerNotFoundException;
 import com.henio.algashop.ordering.domain.model.product.*;
@@ -11,12 +13,12 @@ import com.henio.algashop.ordering.domain.model.shared.IdGenerator;
 import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCart;
 import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCartId;
 import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCartItem;
+import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCarts;
 import com.henio.algashop.ordering.domain.model.shoppingcart.event.ShoppingCartCreatedEvent;
 import com.henio.algashop.ordering.domain.model.shoppingcart.event.ShoppingCartEmptiedEvent;
 import com.henio.algashop.ordering.domain.model.shoppingcart.event.ShoppingCartItemAddedEvent;
 import com.henio.algashop.ordering.domain.model.shoppingcart.event.ShoppingCartItemRemovedEvent;
 import com.henio.algashop.ordering.domain.model.shoppingcart.exception.ShoppingCartNotFoundException;
-import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCarts;
 import com.henio.algashop.ordering.infrastructure.listener.shoppingcart.ShoppingCartEventListener;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -29,7 +31,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
@@ -262,7 +263,7 @@ class ShoppingCartManagementApplicationServiceIT {
     @Test
     void shouldThrowCustomerNotFoundExceptionWhenCreatingNewShoppingCartForNonExistingCustomer() {
         assertThatExceptionOfType(CustomerNotFoundException.class)
-                .isThrownBy(() -> service.createNew(DEFAULT_CUSTOMER_ID.value()));
+                .isThrownBy(() -> service.createNew(UUID.randomUUID()));
     }
 
     @Test

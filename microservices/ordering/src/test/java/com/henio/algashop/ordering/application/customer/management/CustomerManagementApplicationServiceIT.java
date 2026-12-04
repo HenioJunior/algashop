@@ -4,7 +4,7 @@ import com.henio.algashop.ordering.application.customer.notification.CustomerNot
 import com.henio.algashop.ordering.application.customer.notification.NotifyNewRegistrationInput;
 import com.henio.algashop.ordering.application.customer.query.CustomerOutput;
 import com.henio.algashop.ordering.application.customer.query.CustomerQueryService;
-import com.henio.algashop.ordering.domain.model.customer.*;
+import com.henio.algashop.ordering.domain.model.customer.CustomerId;
 import com.henio.algashop.ordering.domain.model.customer.event.CustomerRegisteredEvent;
 import com.henio.algashop.ordering.domain.model.customer.exception.CustomerAlreadyArchivedException;
 import com.henio.algashop.ordering.domain.model.customer.exception.CustomerEmailIsInUseException;
@@ -14,18 +14,27 @@ import com.henio.algashop.ordering.infrastructure.listener.customer.CustomerEven
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.context.jdbc.SqlConfig;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
-import static com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
-@Transactional
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Sql(
+        scripts = "classpath:db/testData/afterMigrate.sql",
+        executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD,
+        config = @SqlConfig(
+                transactionMode = SqlConfig.TransactionMode.ISOLATED
+        )
+)
 class CustomerManagementApplicationServiceIT {
 
     @MockitoSpyBean
@@ -59,7 +68,7 @@ class CustomerManagementApplicationServiceIT {
                 customerId.value(),
                 "John",
                 "Doe",
-                "johndoe@email.com",
+                "johndoe2@email.com",
                 LocalDate.of(1991, 7,5)
         );
 
@@ -133,7 +142,7 @@ class CustomerManagementApplicationServiceIT {
 
     @Test
     void shouldThrowExceptionWhenArchivingNonExistingCustomer() {
-        assertThatThrownBy(() -> customerManagementApplicationService.archive(DEFAULT_CUSTOMER_ID.value()))
+        assertThatThrownBy(() -> customerManagementApplicationService.archive(UUID.randomUUID()))
                 .isInstanceOf(CustomerNotFoundException.class);
     }
 
@@ -170,7 +179,7 @@ class CustomerManagementApplicationServiceIT {
 
     @Test
     void shouldThrowExceptionWhenChangingEmailOfNonExistingCustomer() {
-        assertThatThrownBy(() -> customerManagementApplicationService.changeEmail(DEFAULT_CUSTOMER_ID.value(), "new@email.com"))
+        assertThatThrownBy(() -> customerManagementApplicationService.changeEmail(UUID.randomUUID(), "new@email.com"))
                 .isInstanceOf(CustomerNotFoundException.class);
     }
 

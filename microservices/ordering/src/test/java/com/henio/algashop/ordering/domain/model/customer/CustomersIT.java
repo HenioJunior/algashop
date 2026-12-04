@@ -7,8 +7,6 @@ import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerP
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceDisassembler;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityRepository;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomersPersistenceAdapter;
-import org.assertj.core.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -17,12 +15,15 @@ import org.springframework.context.annotation.Import;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 @DataJpaTest
 @Import({
@@ -50,11 +51,6 @@ public class CustomersIT {
                 TransactionDefinition.PROPAGATION_REQUIRES_NEW
         );
         this.repository = repository;
-    }
-
-    @BeforeEach
-    void cleanup() {
-        newTransaction.executeWithoutResult(_ -> repository.deleteAll());
     }
 
     @Test
@@ -115,8 +111,7 @@ public class CustomersIT {
 
     @Test
     void shouldCountExistingCustomers() {
-        assertThat(customers.count())
-                .isZero();
+        long initialCount = customers.count();
 
         Customer customer1 = CustomerTestDataBuilder.brandNewCustomer().build();
         Customer customer2 = CustomerTestDataBuilder.brandNewCustomer().build();
@@ -125,7 +120,7 @@ public class CustomersIT {
         customers.add(customer2);
 
         assertThat(customers.count())
-                .isEqualTo(2L);
+                .isEqualTo(initialCount + 2L);
     }
 
     @Test
@@ -154,34 +149,47 @@ public class CustomersIT {
     }
 
     @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void shouldNotAllowStaleUpdates() {
         Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
+        try {
+            newTransaction.executeWithoutResult(_ ->
+                    customers.add(customer)
+            );
 
-        newTransaction.executeWithoutResult(_ ->
-                customers.add(customer)
-        );
+            Customer customerT1 = newTransaction.execute(_ ->
+                    customers.ofId(customer.id()).orElseThrow()
+            );
 
-        Customer customerT1 = newTransaction.execute(_ ->
-                customers.ofId(customer.id()).orElseThrow()
-        );
+            Customer customerT2 = newTransaction.execute(_ ->
+                    customers.ofId(customer.id()).orElseThrow()
+            );
 
-        Customer customerT2 = newTransaction.execute(_ ->
-                customers.ofId(customer.id()).orElseThrow()
-        );
+            newTransaction.executeWithoutResult(_ -> {
+                customerT1.changeEmail(
+                        new Email(UUID.randomUUID() + "@email.com")
+                );
 
-        newTransaction.executeWithoutResult(_ -> {
-            customerT1.changeEmail(new Email("customer1@email.com"));
-            customers.add(customerT1);
-        });
+                customers.add(customerT1);
+            });
 
-        Assertions.assertThatExceptionOfType(
-                ObjectOptimisticLockingFailureException.class
-        ).isThrownBy(() ->
-                newTransaction.executeWithoutResult(_ -> {
-                    customerT2.changeEmail(new Email("customer2@email.com"));
-                    customers.add(customerT2);
-                })
-        );
+            assertThatExceptionOfType(
+                    ObjectOptimisticLockingFailureException.class
+            ).isThrownBy(() ->
+                    newTransaction.executeWithoutResult(_ -> {
+                        customerT2.changeEmail(
+                                new Email(UUID.randomUUID() + "@email.com")
+                        );
+
+                        customers.add(customerT2);
+                    })
+            );
+
+        } finally {
+            newTransaction.executeWithoutResult(_ ->
+                    repository.deleteById(customer.id().value())
+            );
+        }
     }
 
     @Test

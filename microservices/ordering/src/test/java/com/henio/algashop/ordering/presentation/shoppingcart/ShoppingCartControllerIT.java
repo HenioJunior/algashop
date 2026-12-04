@@ -1,6 +1,7 @@
 package com.henio.algashop.ordering.presentation.shoppingcart;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntity;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityRepository;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityTestDataBuilder;
 import com.henio.algashop.ordering.infrastructure.persistence.shoppingcart.ShoppingCartPersistenceEntityRepository;
@@ -27,7 +28,8 @@ import static com.henio.algashop.ordering.infrastructure.persistence.shoppingcar
 import static io.restassured.config.JsonConfig.jsonConfig;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Sql(scripts = "classpath:db/clean/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+@Sql(scripts = "classpath:db/testData/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@Sql(scripts = "classpath:db/clean/clean-database.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
 public class ShoppingCartControllerIT {
 
     @LocalServerPort
@@ -39,19 +41,22 @@ public class ShoppingCartControllerIT {
     @Autowired
     private ShoppingCartPersistenceEntityRepository shoppingCartRepository;
 
-    private static final UUID validCustomerId = UUID.fromString("6e148bd5-47f6-4022-b9da-07cfaa294f7a");
+    private CustomerPersistenceEntity validCustomer;
 
     private WireMockServer wireMockProductCatalog;
     private WireMockServer wireMockRapidex;
 
     @BeforeEach
     public void setup() {
+
+        validCustomer = CustomerPersistenceEntityTestDataBuilder.aCustomer().build();
+        customerRepository.save(validCustomer);
+
         RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
         RestAssured.port = port;
 
         RestAssured.config().jsonConfig(jsonConfig().numberReturnType(JsonPathConfig.NumberReturnType.BIG_DECIMAL));
 
-        initDatabase();
         initWireMock();
     }
 
@@ -74,12 +79,6 @@ public class ShoppingCartControllerIT {
     public void after() {
         wireMockRapidex.stop();
         wireMockProductCatalog.stop();
-    }
-
-    private void initDatabase() {
-        customerRepository.saveAndFlush(
-                CustomerPersistenceEntityTestDataBuilder.aCustomer().id(validCustomerId).build()
-        );
     }
 
     @Test
@@ -123,8 +122,9 @@ public class ShoppingCartControllerIT {
 
     @Test
     public void shouldAddProductToShoppingCart() {
-        var shoppingCartPersistence = existingShoppingCart().items(new HashSet<>())
-                .customer(customerRepository.getReferenceById(validCustomerId))
+        var shoppingCartPersistence = existingShoppingCart()
+                .customer(validCustomer)
+                .items(new HashSet<>())
                 .build();
 
         shoppingCartRepository.save(shoppingCartPersistence);

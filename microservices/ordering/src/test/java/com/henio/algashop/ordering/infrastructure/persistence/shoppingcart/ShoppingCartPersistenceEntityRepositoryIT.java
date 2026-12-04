@@ -1,6 +1,5 @@
 package com.henio.algashop.ordering.infrastructure.persistence.shoppingcart;
 
-import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
 import com.henio.algashop.ordering.infrastructure.persistence.SpringDataAuditingConfig;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntity;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityRepository;
@@ -13,33 +12,32 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
-
-import java.util.UUID;
+import org.springframework.test.context.jdbc.Sql;
 
 @DataJpaTest
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Sql(scripts = "classpath:db/clean/clean-database.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 @Import(SpringDataAuditingConfig.class)
 public class ShoppingCartPersistenceEntityRepositoryIT {
 
     private final ShoppingCartPersistenceEntityRepository shoppingCartPersistenceEntityRepository;
-    private final CustomerPersistenceEntityRepository customerPersistenceEntityRepository;
+    private final CustomerPersistenceEntityRepository customerRepository;
 
     private CustomerPersistenceEntity customerPersistenceEntity;
 
+
     @BeforeEach
     public void setup() {
-        UUID customerId = CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID.value();
-        customerPersistenceEntity = customerPersistenceEntityRepository
-                .findById(customerId)
-                .orElseGet(() -> customerPersistenceEntityRepository.saveAndFlush(
-                        CustomerPersistenceEntityTestDataBuilder.aCustomer().build()
-                ));
+        customerPersistenceEntity = CustomerPersistenceEntityTestDataBuilder.aCustomer().build();
+        customerRepository.saveAndFlush(customerPersistenceEntity);
     }
 
     @Test
     public void shouldPersist() {
-        ShoppingCartPersistenceEntity entity = ShoppingCartPersistenceEntityTestDataBuilder.existingShoppingCart()
+
+        ShoppingCartPersistenceEntity entity = ShoppingCartPersistenceEntityTestDataBuilder
+                .existingShoppingCart()
                 .customer(customerPersistenceEntity)
                 .build();
 

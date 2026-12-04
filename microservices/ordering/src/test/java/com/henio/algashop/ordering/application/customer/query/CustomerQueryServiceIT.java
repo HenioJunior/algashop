@@ -6,28 +6,39 @@ import com.henio.algashop.ordering.domain.model.customer.Customer;
 import com.henio.algashop.ordering.domain.model.customer.CustomerId;
 import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
 import com.henio.algashop.ordering.domain.model.customer.Customers;
-import jakarta.transaction.Transactional;
+import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.context.jdbc.SqlConfig;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-@Transactional
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Sql(
+        scripts = "classpath:db/testData/afterMigrate.sql",
+        executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD,
+        config = @SqlConfig(transactionMode = SqlConfig.TransactionMode.ISOLATED)
+)
 class CustomerQueryServiceIT {
 
     @Autowired
     private CustomerQueryService queryService;
 
     @Autowired
+    private CustomerPersistenceEntityRepository customerRepository;
+
+    @Autowired
     private Customers customers;
 
     @Test
     public void shouldFindById() {
-        Customer customer = CustomerTestDataBuilder.existingCustomer().build();
+        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer);
 
         CustomerOutput output = queryService.findById(customer.id().value());
@@ -46,18 +57,23 @@ class CustomerQueryServiceIT {
 
     @Test
     public void shouldFilterByPage() {
-        customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Ana", "Silva")).build());
-        customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Bruno", "Costa")).build());
-        customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Carla", "Souza")).build());
-        customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Daniel", "Pereira")).build());
-        customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Eduarda", "Santos")).build());
+        int pageNumber = 0;
+        int pageSize = 2;
 
-        CustomerFilter filter = new CustomerFilter(0, 2);
+        long totalCustomers = customerRepository.count();
+        int totalPages = (int) Math.ceil((double) totalCustomers / pageSize);
+
+        CustomerFilter filter = new CustomerFilter(pageNumber, pageSize);
+
         Page<CustomerSummaryOutput> page = queryService.filter(filter);
 
-        assertThat(page.getTotalPages()).isEqualTo(3);
-        assertThat(page.getTotalElements()).isEqualTo(5);
-        assertThat(page.getNumberOfElements()).isEqualTo(2);
+        assertThat(page.getTotalPages()).isEqualTo(totalPages);
+        assertThat(page.getTotalElements()).isEqualTo(totalCustomers);
+        assertThat(page.getNumberOfElements()).isEqualTo(pageSize);
+        assertThat(page.getNumber()).isEqualTo(pageNumber);
+        assertThat(page.getSize()).isEqualTo(pageSize);
+        assertThat(page.isFirst()).isTrue();
+        assertThat(page.hasNext()).isTrue();
     }
 
     @Test
@@ -96,9 +112,6 @@ class CustomerQueryServiceIT {
 
     @Test
     public void shouldFilterByMultipleParams() {
-        customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("John", "Doe")).email(new Email("johndoe@email.com")).build());
-        customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("Jane", "Doe")).email(new Email("janedoe@email.com")).build());
-        customers.add(CustomerTestDataBuilder.existingCustomer().id(new CustomerId()).fullName(new FullName("John", "Smith")).email(new Email("johnsmith@email.com")).build());
 
         CustomerFilter filter = new CustomerFilter();
         filter.setFirstName("john");

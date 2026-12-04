@@ -13,7 +13,7 @@ spring:
 
   flyway:
     enabled: true
-    locations: classpath:db/migration, classpath:db/testdata
+    locations: classpath:db/migration, classpath:db/insertData
     user: postgres
     password: 'postgres'
     url: 'jdbc:postgresql://localhost:5432/ordering'

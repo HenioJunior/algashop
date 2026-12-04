@@ -66,7 +66,7 @@ public class CheckoutService {
         for(ShoppingCartItem item : shoppingCart.items()) {
             Product product = Product.builder()
                     .id(item.productId())
-                    .name(item.name())
+                    .name(item.productName())
                     .price(item.price())
                     .inStock(item.isAvailable())
                     .build();

@@ -7,21 +7,23 @@ import com.henio.algashop.ordering.domain.model.customer.*;
 import com.henio.algashop.ordering.domain.model.customer.exception.CantAddLoyaltyPointsOrderIsNotReady;
 import com.henio.algashop.ordering.domain.model.customer.exception.CustomerArchivedException;
 import com.henio.algashop.ordering.domain.model.customer.exception.CustomerNotFoundException;
-import com.henio.algashop.ordering.domain.model.order.*;
+import com.henio.algashop.ordering.domain.model.order.Order;
+import com.henio.algashop.ordering.domain.model.order.OrderStatus;
+import com.henio.algashop.ordering.domain.model.order.OrderTestDataBuilder;
+import com.henio.algashop.ordering.domain.model.order.Orders;
 import com.henio.algashop.ordering.domain.model.order.exception.OrderNotBelongsToCustomerException;
 import com.henio.algashop.ordering.domain.model.order.exception.OrderNotFoundException;
 import com.henio.algashop.ordering.domain.model.product.Product;
 import com.henio.algashop.ordering.domain.model.product.ProductTestDataBuilder;
 import io.hypersistence.tsid.TSID;
 import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
-
-import static com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID;
 
 @SpringBootTest
 @Transactional
@@ -35,6 +37,14 @@ public class CustomerLoyaltyPointsApplicationServiceIT {
 
     @Autowired
     private Orders orders;
+
+    private Customer customer;
+
+    @BeforeEach
+    public void setup() {
+        customer = CustomerTestDataBuilder.brandNewCustomer().build();
+        customers.add(customer);
+    }
 
     @Test
     void shouldAddLoyaltyPointsToCustomerWhenOrderIsValidAndReady() {
@@ -63,7 +73,7 @@ public class CustomerLoyaltyPointsApplicationServiceIT {
 
     @Test
     void shouldThrowCustomerNotFoundExceptionWhenCustomerIdDoesNotExist() {
-        UUID nonExistingCustomerId = DEFAULT_CUSTOMER_ID.value();
+        UUID nonExistingCustomerId = UUID.randomUUID();
 
         Customer dummyCustomer = CustomerTestDataBuilder.brandNewCustomer()
                 .email(new Email("dummy@example.com")).build();
@@ -90,11 +100,8 @@ public class CustomerLoyaltyPointsApplicationServiceIT {
 
     @Test
     void shouldThrowCustomerArchivedExceptionWhenCustomerIsArchived() {
-        Customer customer = CustomerTestDataBuilder
-                .existingCustomer()
-                .archived(true)
-                .build();
 
+        customer.archive();
         customers.add(customer);
 
         Order order = OrderTestDataBuilder.anOrder()

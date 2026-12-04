@@ -32,8 +32,7 @@ class ShoppingCartQueryServiceIT {
 
     @Test
     void shouldReturnShoppingCartById() {
-        Customer customer = CustomerTestDataBuilder.existingCustomer()
-                .build();
+        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer);
 
         ShoppingCart shoppingCart = ShoppingCartTestDataBuilder
@@ -101,8 +100,7 @@ class ShoppingCartQueryServiceIT {
 
     @Test
     void shouldReturnShoppingCartByCustomerId() {
-        Customer customer = CustomerTestDataBuilder.existingCustomer()
-                .build();
+        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer);
 
         ShoppingCart shoppingCart = ShoppingCartTestDataBuilder

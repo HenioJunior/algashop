@@ -1,16 +1,17 @@
 package com.henio.algashop.ordering.infrastructure.persistence.order;
 
+import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
 import com.henio.algashop.ordering.infrastructure.persistence.SpringDataAuditingConfig;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntity;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityRepository;
-import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityTestDataBuilder;
 import lombok.RequiredArgsConstructor;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 @DataJpaTest
@@ -29,15 +30,22 @@ class OrderPersistenceEntityRepositoryIT {
         long orderId = entity.getId();
 
         orderPersistenceEntityRepository.saveAndFlush(entity);
-        Assertions.assertThat(orderPersistenceEntityRepository.existsById(orderId)).isTrue();
+        assertThat(orderPersistenceEntityRepository.existsById(orderId)).isTrue();
 
         OrderPersistenceEntity savedEntity = orderPersistenceEntityRepository.findById(orderId).orElseThrow();
-        Assertions.assertThat(savedEntity.getItems()).isNotEmpty();
+        assertThat(savedEntity.getItems()).isNotEmpty();
     }
 
     @Test
     void shouldCountOrders(){
-        Assertions.assertThat(orderPersistenceEntityRepository.count()).isZero();
+        long initialCount = orderPersistenceEntityRepository.count();
+
+        OrderPersistenceEntity entity = newOrderWithPersistedCustomer();
+
+        orderPersistenceEntityRepository.saveAndFlush(entity);
+
+        assertThat(orderPersistenceEntityRepository.count())
+                .isEqualTo(initialCount + 1);
     }
 
     @Test
@@ -45,16 +53,15 @@ class OrderPersistenceEntityRepositoryIT {
         OrderPersistenceEntity entity = newOrderWithPersistedCustomer();
         entity = orderPersistenceEntityRepository.saveAndFlush(entity);
 
-        Assertions.assertThat(entity.getCreatedByUserId()).isNotNull();
-        Assertions.assertThat(entity.getLastModifiedAt()).isNotNull();
-        Assertions.assertThat(entity.getLastModifiedByUserId()).isNotNull();
+        assertThat(entity.getCreatedByUserId()).isNotNull();
+        assertThat(entity.getLastModifiedAt()).isNotNull();
+        assertThat(entity.getLastModifiedByUserId()).isNotNull();
     }
 
     private OrderPersistenceEntity newOrderWithPersistedCustomer() {
-        CustomerPersistenceEntity customer =
-                CustomerPersistenceEntityTestDataBuilder.aCustomer().build();
-
-        customerRepository.saveAndFlush(customer);
+        CustomerPersistenceEntity customer = customerRepository
+                .findById(CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID.value())
+                .orElseThrow();
 
         return OrderPersistenceEntityTestDataBuilder.existingOrderBuilder()
                 .customer(customer)

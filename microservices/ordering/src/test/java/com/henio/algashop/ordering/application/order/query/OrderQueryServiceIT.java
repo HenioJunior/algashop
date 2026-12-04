@@ -1,7 +1,6 @@
 package com.henio.algashop.ordering.application.order.query;
 
 import com.henio.algashop.ordering.domain.model.customer.Customer;
-import com.henio.algashop.ordering.domain.model.customer.CustomerId;
 import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
 import com.henio.algashop.ordering.domain.model.customer.Customers;
 import com.henio.algashop.ordering.domain.model.order.Order;
@@ -33,7 +32,7 @@ class OrderQueryServiceIT {
 
     @Test
     void shouldReturnOrderById() {
-        Customer customer = CustomerTestDataBuilder.existingCustomer().build();
+        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer);
 
         Order order = OrderTestDataBuilder.anOrder().customerId(customer.id()).build();
@@ -53,7 +52,7 @@ class OrderQueryServiceIT {
 
     @Test
     public void shouldFilterByPage() {
-        Customer customer = CustomerTestDataBuilder.existingCustomer().build();
+        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer);
 
         orders.add(OrderTestDataBuilder.anOrder().status(OrderStatus.DRAFT).withItems(false).customerId(customer.id()).build());
@@ -74,16 +73,13 @@ class OrderQueryServiceIT {
 
     @Test
     public void shouldFilterByCustomerId() {
-        Customer customer1 = CustomerTestDataBuilder.existingCustomer().build();
+        Customer customer1 = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer1);
 
         orders.add(OrderTestDataBuilder.anOrder().status(OrderStatus.DRAFT).withItems(false).customerId(customer1.id()).build());
         orders.add(OrderTestDataBuilder.anOrder().status(OrderStatus.PLACED).customerId(customer1.id()).build());
 
-        Customer customer2 = CustomerTestDataBuilder
-                .existingCustomer()
-                .id(new CustomerId())
-                .build();
+        Customer customer2 = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer2);
 
         orders.add(OrderTestDataBuilder.anOrder().status(OrderStatus.PAID).customerId(customer2.id()).build());
@@ -102,7 +98,7 @@ class OrderQueryServiceIT {
 
     @Test
     public void shouldFilterByMultipleParams() {
-        Customer customer1 = CustomerTestDataBuilder.existingCustomer().build();
+        Customer customer1 = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer1);
 
         orders.add(OrderTestDataBuilder.anOrder().status(OrderStatus.DRAFT).withItems(false).customerId(customer1.id()).build());
@@ -110,10 +106,7 @@ class OrderQueryServiceIT {
         Order order1 = OrderTestDataBuilder.anOrder().status(OrderStatus.PLACED).customerId(customer1.id()).build();
         orders.add(order1);
 
-        Customer customer2 = CustomerTestDataBuilder
-                .existingCustomer()
-                .id(new CustomerId())
-                .build();
+        Customer customer2 = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer2);
 
         orders.add(OrderTestDataBuilder.anOrder().status(OrderStatus.PAID).customerId(customer2.id()).build());
@@ -134,7 +127,7 @@ class OrderQueryServiceIT {
 
     @Test
     public void givenInvalidOrderId_whenFilter_shouldReturnEmptyPage() {
-        Customer customer1 = CustomerTestDataBuilder.existingCustomer().build();
+        Customer customer1 = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer1);
 
         orders.add(OrderTestDataBuilder.anOrder().status(OrderStatus.DRAFT).withItems(false).customerId(customer1.id()).build());
@@ -142,10 +135,7 @@ class OrderQueryServiceIT {
         Order order1 = OrderTestDataBuilder.anOrder().status(OrderStatus.PLACED).customerId(customer1.id()).build();
         orders.add(order1);
 
-        Customer customer2 = CustomerTestDataBuilder
-                .existingCustomer()
-                .id(new CustomerId())
-                .build();
+        Customer customer2 = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer2);
 
         orders.add(OrderTestDataBuilder.anOrder().status(OrderStatus.PAID).customerId(customer2.id()).build());
@@ -163,15 +153,12 @@ class OrderQueryServiceIT {
 
     @Test
     public void shouldOrderByStatus() {
-        Customer customer1 = CustomerTestDataBuilder.existingCustomer().build();
+        Customer customer1 = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer1);
         orders.add(OrderTestDataBuilder.anOrder().status(OrderStatus.DRAFT).withItems(false).customerId(customer1.id()).build());
         orders.add(OrderTestDataBuilder.anOrder().status(OrderStatus.PLACED).customerId(customer1.id()).build());
 
-        Customer customer2 = CustomerTestDataBuilder
-                .existingCustomer()
-                .id(new CustomerId())
-                .build();
+        Customer customer2 = CustomerTestDataBuilder.brandNewCustomer().build();
         customers.add(customer2);
         orders.add(OrderTestDataBuilder.anOrder().status(OrderStatus.PAID).customerId(customer2.id()).build());
         orders.add(OrderTestDataBuilder.anOrder().status(OrderStatus.READY).customerId(customer2.id()).build());

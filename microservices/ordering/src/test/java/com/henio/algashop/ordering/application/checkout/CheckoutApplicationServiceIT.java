@@ -4,7 +4,7 @@ import com.henio.algashop.ordering.application.order.notification.NotifyOrderPla
 import com.henio.algashop.ordering.application.order.notification.OrderNotificationService;
 import com.henio.algashop.ordering.domain.model.commons.Money;
 import com.henio.algashop.ordering.domain.model.commons.Quantity;
-import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
+import com.henio.algashop.ordering.domain.model.customer.CustomerId;
 import com.henio.algashop.ordering.domain.model.customer.Customers;
 import com.henio.algashop.ordering.domain.model.order.Order;
 import com.henio.algashop.ordering.domain.model.order.OrderId;
@@ -20,16 +20,18 @@ import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCarts;
 import com.henio.algashop.ordering.domain.model.shoppingcart.exception.ShoppingCartCantProceedToCheckoutException;
 import com.henio.algashop.ordering.domain.model.shoppingcart.exception.ShoppingCartNotFoundException;
 import com.henio.algashop.ordering.infrastructure.listener.order.OrderEventListener;
+import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntity;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityRepository;
+import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceEntityTestDataBuilder;
 import com.henio.algashop.ordering.infrastructure.persistence.order.OrderPersistenceEntityRepository;
 import com.henio.algashop.ordering.infrastructure.persistence.shoppingcart.ShoppingCartPersistenceEntityRepository;
 import io.hypersistence.tsid.TSID;
 import org.assertj.core.api.Assertions;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
@@ -42,6 +44,7 @@ import static com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCart
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class CheckoutApplicationServiceIT {
 
     @MockitoSpyBean
@@ -71,15 +74,10 @@ class CheckoutApplicationServiceIT {
     @Autowired
     private CustomerPersistenceEntityRepository customerRepository;
 
-    @MockitoBean
+    @MockitoBean(name = "shippingCostServiceImpl")
     private ShippingCostService shippingCostService;
 
-    @AfterEach
-    void cleanup() {
-        orderRepository.deleteAll();
-        shoppingCartRepository.deleteAll();
-        customerRepository.deleteAll();
-    }
+    private CustomerPersistenceEntity customerPersistenceEntity;
 
     @BeforeEach
     public void setup() {
@@ -89,9 +87,8 @@ class CheckoutApplicationServiceIT {
                         LocalDate.now().plusDays(3)
                 ));
 
-        if (!customers.exists(CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID)) {
-            customers.add(CustomerTestDataBuilder.existingCustomer().build());
-        }
+        customerPersistenceEntity = CustomerPersistenceEntityTestDataBuilder.aCustomer().build();
+        customerRepository.saveAndFlush(customerPersistenceEntity);
     }
 
     @Test
@@ -100,6 +97,7 @@ class CheckoutApplicationServiceIT {
 
         ShoppingCart shoppingCart = ShoppingCartTestDataBuilder
                 .aShoppingCart()
+                .customerId(new CustomerId(customerPersistenceEntity.getId()))
                 .withoutItems()
                 .build();
         shoppingCart.addItem(product, new Quantity(1));
@@ -157,6 +155,7 @@ class CheckoutApplicationServiceIT {
     void shouldThrowShoppingCartCantProceedToCheckoutExceptionWhenCartIsEmpty() {
         ShoppingCart shoppingCart = ShoppingCartTestDataBuilder
                 .aShoppingCart()
+                .customerId(new CustomerId(customerPersistenceEntity.getId()))
                 .withoutItems()
                 .build();
         shoppingCarts.add(shoppingCart);
@@ -176,6 +175,7 @@ class CheckoutApplicationServiceIT {
 
         ShoppingCart shoppingCart = ShoppingCartTestDataBuilder
                 .aShoppingCart()
+                .customerId(new CustomerId(customerPersistenceEntity.getId()))
                 .withoutItems()
                 .build();
         shoppingCart.addItem(product, new Quantity(1));

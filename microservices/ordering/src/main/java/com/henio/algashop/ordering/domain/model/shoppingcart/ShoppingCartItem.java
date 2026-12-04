@@ -86,7 +86,7 @@ public class ShoppingCartItem {
         return productId;
     }
 
-    public ProductName name() {
+    public ProductName productName() {
         return productName;
     }
 

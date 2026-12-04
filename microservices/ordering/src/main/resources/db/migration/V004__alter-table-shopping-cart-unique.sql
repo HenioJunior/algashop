@@ -1,0 +1,1 @@
+alter table public.shopping_carts add constraint uc_shopping_carts_customer_id unique (customer_id);

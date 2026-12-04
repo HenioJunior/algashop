@@ -2,6 +2,7 @@ package com.henio.algashop.ordering.infrastructure.persistence.shoppingcart;
 
 import com.henio.algashop.ordering.domain.model.commons.Money;
 import com.henio.algashop.ordering.domain.model.commons.Quantity;
+import com.henio.algashop.ordering.domain.model.customer.Customer;
 import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
 import com.henio.algashop.ordering.domain.model.product.Product;
 import com.henio.algashop.ordering.domain.model.product.ProductId;
@@ -36,7 +37,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
         CustomerPersistenceDisassembler.class,
         SpringDataAuditingConfig.class
 })
-@Sql(scripts = "classpath:db/clean/afterMigrate.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+@Sql(scripts = "classpath:db/clean/clean-database.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 public class ShoppingCartUpdateAdapterIT {
 
@@ -44,6 +45,8 @@ public class ShoppingCartUpdateAdapterIT {
     private final CustomersPersistenceAdapter customersPersistenceAdapter;
 
     private final ShoppingCartUpdateAdapter shoppingCartUpdateAdapter;
+
+    private Customer customer;
 
     @Autowired
     public ShoppingCartUpdateAdapterIT(ShoppingCartsPersistenceAdapter persistenceAdapter,
@@ -56,17 +59,17 @@ public class ShoppingCartUpdateAdapterIT {
 
     @BeforeEach
     public void setup() {
-        if (!customersPersistenceAdapter.exists(CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID)) {
-            customersPersistenceAdapter.add(
-                    CustomerTestDataBuilder.existingCustomer().build()
-            );
-        }
+       customer = CustomerTestDataBuilder.brandNewCustomer().build();
+       customersPersistenceAdapter.add(customer);
     }
 
     @Test
     @Transactional(propagation = Propagation.NEVER)
     void shouldUpdateItemPriceAndTotalAmount() {
-        ShoppingCart shoppingCart = ShoppingCartTestDataBuilder.aShoppingCart().withoutItems().build();
+        ShoppingCart shoppingCart = ShoppingCartTestDataBuilder
+                .aShoppingCart()
+                .customerId(customer.id())
+                .withoutItems().build();
 
         Product product1 = ProductTestDataBuilder.aProduct().price(new Money("2000")).build();
         Product product2 = ProductTestDataBuilder.aProductAltRamMemory().price(new Money("200")).build();
@@ -98,7 +101,11 @@ public class ShoppingCartUpdateAdapterIT {
     @Test
     @Transactional(propagation = Propagation.NEVER)
     void shouldUpdateItemAvailability() {
-        ShoppingCart shoppingCart = ShoppingCartTestDataBuilder.aShoppingCart().withoutItems().build();
+        ShoppingCart shoppingCart = ShoppingCartTestDataBuilder
+                .aShoppingCart()
+                .customerId(customer.id())
+                .withoutItems()
+                .build();
 
         Product product1 = ProductTestDataBuilder.aProduct()
                 .price(new Money("2000"))
