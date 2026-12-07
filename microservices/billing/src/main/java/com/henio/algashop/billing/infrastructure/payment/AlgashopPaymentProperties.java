@@ -21,6 +21,8 @@ public class AlgashopPaymentProperties {
     @Valid
     private FastPayProperties fastPay;
 
+
+
     public enum AlgaShopPaymentProvider {
         FAKE,
         FASTPAY
@@ -35,5 +37,8 @@ public class AlgashopPaymentProperties {
         @NotBlank
         @ToString.Exclude
         private String privateToken;
+
+        @NotBlank
+        private String webhookUrl;
     }
 }
