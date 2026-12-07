@@ -1,0 +1,22 @@
+package com.henio.algashop.billing.infrastructure.creditcard.fastpay;
+
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.service.annotation.DeleteExchange;
+import org.springframework.web.service.annotation.GetExchange;
+import org.springframework.web.service.annotation.HttpExchange;
+import org.springframework.web.service.annotation.PostExchange;
+
+@HttpExchange(value = "/api/v1/credit-cards", accept = "application/json")
+public interface FastPayCreditCardAPIClient {
+
+    @PostExchange(contentType = "application/json")
+    FastPayCreditCardResponse create(@RequestBody FastPayCreditCardRequest request);
+
+    @GetExchange("/{creditCardId}")
+    FastPayCreditCardResponse findById(@PathVariable String creditCardId);
+
+    @DeleteExchange("/{creditCardId}")
+    void delete(@PathVariable String creditCardId);
+
+}

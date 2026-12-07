@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import lombok.ToString;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
@@ -18,7 +19,7 @@ public class AlgashopPaymentProperties {
 
     @NotNull
     @Valid
-    private FastpayProperties fastpay;
+    private FastPayProperties fastPay;
 
     public enum AlgaShopPaymentProvider {
         FAKE,
@@ -27,11 +28,12 @@ public class AlgashopPaymentProperties {
 
     @Validated
     @Data
-    public static class FastpayProperties {
+    public static class FastPayProperties {
         @NotBlank
         private String hostname;
 
         @NotBlank
+        @ToString.Exclude
         private String privateToken;
     }
 }
