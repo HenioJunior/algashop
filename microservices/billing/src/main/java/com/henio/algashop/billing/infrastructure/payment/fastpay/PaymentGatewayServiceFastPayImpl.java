@@ -18,7 +18,7 @@ import java.util.UUID;
 @Service
 @ConditionalOnProperty(name = "algashop.integrations.payment.provider", havingValue = "FASTPAY")
 @RequiredArgsConstructor
-public class PaymentGatewayFastPayImpl implements PaymentGatewayService {
+public class PaymentGatewayServiceFastPayImpl implements PaymentGatewayService {
 
     private final FastPayPaymentAPIClient fastPayPaymentAPIClient;
     private final CreditCardRepository creditCardRepository;
