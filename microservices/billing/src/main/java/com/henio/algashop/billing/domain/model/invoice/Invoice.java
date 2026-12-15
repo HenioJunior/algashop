@@ -2,6 +2,7 @@ package com.henio.algashop.billing.domain.model.invoice;
 
 import com.henio.algashop.billing.domain.model.AbstractAuditableAggregateRoot;
 import com.henio.algashop.billing.domain.model.IdGenerator;
+import com.henio.algashop.billing.domain.model.invoice.payment.PaymentStatus;
 import com.henio.algashop.billing.shared.DomainException;
 import io.micrometer.common.util.StringUtils;
 import jakarta.persistence.*;
@@ -188,5 +189,13 @@ public class Invoice extends AbstractAuditableAggregateRoot<Invoice> {
                     this.id, this.status.toString().toLowerCase()));
         }
         this.paymentSettings = PaymentSettings.brandNew(method, creditCardId);
+    }
+
+    public void updatePaymentStatus(PaymentStatus status) {
+        switch (status) {
+            case FAILED -> cancel("Payment failed");
+            case REFUNDED -> cancel("Payment refunded");
+            case PAID -> markAsPaid();
+        }
     }
 }
