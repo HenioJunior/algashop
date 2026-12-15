@@ -1,5 +1,9 @@
 package com.henio.algashop.billing.presentation;
 
+import com.henio.algashop.billing.domain.model.creditcard.CreditCardNotFoundException;
+import com.henio.algashop.billing.shared.BadGatewayException;
+import com.henio.algashop.billing.shared.DomainException;
+import com.henio.algashop.billing.shared.GatewayTimeoutException;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -36,12 +40,17 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         problemDetail.setDetail("One or more fields are invalid");
         problemDetail.setType(URI.create("/errors/invalid-fields"));
 
-        Map<String, String> fieldErrors = ex.getBindingResult().getAllErrors().stream().collect(
-                Collectors.toMap(
-                        objectError -> ((FieldError) objectError).getField(),
-                        objectError -> messageSource.getMessage(objectError, LocaleContextHolder.getLocale())
-                )
-        );
+        Map<String, String> fieldErrors = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .collect(Collectors.toMap(
+                        FieldError::getField,
+                        fieldError -> messageSource.getMessage(
+                                fieldError,
+                                LocaleContextHolder.getLocale()
+                        ),
+                        (firstMessage, secondMessage) -> firstMessage
+                ));
 
         problemDetail.setProperty("fields", fieldErrors);
 
@@ -56,14 +65,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 .forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
 
         problemDetail.setTitle("Internal Server Error");
-        problemDetail.setDetail("An unexpected internal error ocurred.");
+        problemDetail.setDetail("An unexpected internal error occurred.");
         problemDetail.setType(URI.create("/errors/internal"));
 
         return problemDetail;
     }
 
     @Override
-    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+    protected @Nullable ResponseEntity<Object> handleHttpMessageNotReadable(
             @NonNull HttpMessageNotReadableException ex,
             @NonNull HttpHeaders headers,
             @NonNull HttpStatusCode status,
@@ -73,9 +82,65 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
         ProblemDetail problemDetail = ProblemDetail.forStatus(status);
         problemDetail.setTitle("Bad Request");
-        problemDetail.setDetail(ex.getMostSpecificCause().getMessage());
+        problemDetail.setDetail("The request body is missing or invalid.");
+        problemDetail.setType(URI.create("/errors/invalid-request-body"));
 
         return handleExceptionInternal(
                 ex, problemDetail, headers, status, request);
+    }
+
+    @ExceptionHandler(DomainException.class)
+    public ProblemDetail handleDomainException(DomainException ex) {
+
+        ProblemDetail problemDetail =
+                ProblemDetail.forStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+
+        problemDetail.setTitle("Unprocessable content");
+        problemDetail.setDetail(ex.getMessage());
+        problemDetail.setType(URI.create("/errors/unprocessable-content"));
+
+        return problemDetail;
+    }
+
+    @ExceptionHandler(CreditCardNotFoundException.class)
+    public ProblemDetail handleCreditCardNotFoundException(
+            CreditCardNotFoundException ex) {
+
+        ProblemDetail problemDetail =
+                ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
+
+        problemDetail.setTitle("Resource not found");
+        problemDetail.setDetail(ex.getMessage());
+        problemDetail.setType(URI.create("/errors/not-found"));
+
+        return problemDetail;
+    }
+
+    @ExceptionHandler(GatewayTimeoutException.class)
+    public ProblemDetail handleGatewayTimeoutException(
+            GatewayTimeoutException ex) {
+
+        ProblemDetail problemDetail =
+                ProblemDetail.forStatus(HttpStatus.GATEWAY_TIMEOUT);
+
+        problemDetail.setTitle("Gateway Timeout");
+        problemDetail.setDetail(ex.getMessage());
+        problemDetail.setType(URI.create("/errors/gateway-timeout"));
+
+        return problemDetail;
+    }
+
+    @ExceptionHandler(BadGatewayException.class)
+    public ProblemDetail handleBadGatewayException(
+            BadGatewayException ex) {
+
+        ProblemDetail problemDetail =
+                ProblemDetail.forStatus(HttpStatus.BAD_GATEWAY);
+
+        problemDetail.setTitle("Bad Gateway");
+        problemDetail.setDetail(ex.getMessage());
+        problemDetail.setType(URI.create("/errors/bad-gateway"));
+
+        return problemDetail;
     }
 }

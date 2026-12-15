@@ -9,9 +9,13 @@ import com.henio.algashop.billing.domain.model.invoice.payment.Payment;
 import com.henio.algashop.billing.domain.model.invoice.payment.PaymentGatewayService;
 import com.henio.algashop.billing.domain.model.invoice.payment.PaymentRequest;
 import com.henio.algashop.billing.infrastructure.payment.AlgashopPaymentProperties;
+import com.henio.algashop.billing.shared.BadGatewayException;
+import com.henio.algashop.billing.shared.GatewayTimeoutException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
 
 import java.util.UUID;
 
@@ -28,9 +32,23 @@ public class PaymentGatewayServiceFastPayImpl implements PaymentGatewayService {
     @Override
     public Payment capture(PaymentRequest paymentRequest) {
 
-        FastPayPaymentRequest fastPayPaymentRequest = convertToFastPayPaymentRequest(paymentRequest);
-        FastPayPaymentResponse response = fastPayPaymentAPIClient.capture(fastPayPaymentRequest);
-        return convertToPayment(response);
+        FastPayPaymentRequest fastPayPaymentRequest =
+                convertToFastPayPaymentRequest(paymentRequest);
+
+        try {
+            FastPayPaymentResponse response =
+                    fastPayPaymentAPIClient.capture(fastPayPaymentRequest);
+
+            return convertToPayment(response);
+
+        } catch (ResourceAccessException e) {
+            throw new GatewayTimeoutException(
+                    "Payment gateway is unavailable or timed out", e);
+
+        } catch (RestClientException e) {
+            throw new BadGatewayException(
+                    "An unexpected error occurred in the payment gateway", e);
+        }
     }
 
     @Override
@@ -67,29 +85,29 @@ public class PaymentGatewayServiceFastPayImpl implements PaymentGatewayService {
     }
 
     private Payment convertToPayment(FastPayPaymentResponse response) {
-        var builder = Payment.builder()
-                .gatewayCode(response.getId())
-                .invoiceId(UUID.fromString(response.getReferenceCode()));
 
-        FastPayPaymentMethod fastPayPaymentMethod;
-
-        try {
-            fastPayPaymentMethod = FastPayPaymentMethod.valueOf(response.getMethod());
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Unknown payment method: " + response.getMethod());
+        if (response == null) {
+            throw new BadGatewayException(
+                    "Payment gateway returned an empty response");
         }
 
-        FastPayPaymentStatus fastPayPaymentStatus;
-
         try {
-            fastPayPaymentStatus = FastPayPaymentStatus.valueOf(response.getStatus());
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Unknown payment status: " + response.getStatus());
+            FastPayPaymentMethod method =
+                    FastPayPaymentMethod.valueOf(response.getMethod());
+
+            FastPayPaymentStatus status =
+                    FastPayPaymentStatus.valueOf(response.getStatus());
+
+            return Payment.builder()
+                    .gatewayCode(response.getId())
+                    .invoiceId(UUID.fromString(response.getReferenceCode()))
+                    .method(FastPayEnumConverter.convert(method))
+                    .status(FastPayEnumConverter.convert(status))
+                    .build();
+
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new BadGatewayException(
+                    "Payment gateway returned an invalid response", e);
         }
-
-        builder.method(FastPayEnumConverter.convert(fastPayPaymentMethod));
-        builder.status(FastPayEnumConverter.convert(fastPayPaymentStatus));
-
-        return builder.build();
     }
 }

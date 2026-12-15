@@ -27,6 +27,15 @@ public class InvoiceManagementApplicationService {
     @Transactional
     public UUID generate(GenerateInvoiceInput input) {
         PaymentSettingsInput paymentSettings = input.getPaymentSettings();
+
+        if (paymentSettings.getMethod().equals(PaymentMethod.CREDIT_CARD)) {
+            UUID creditCardId = input.getPaymentSettings().getCreditCardId();
+            UUID customerId = input.getCustomerId();
+            if (!creditCardRepository.existsByIdAndCustomerId(creditCardId, customerId)) {
+                throw new CreditCardNotFoundException(String.format("Credit card %s not found", creditCardId));
+            }
+        }
+
         verifyCreditCardId(paymentSettings.getCreditCardId());
 
         Payer payer = convertToPayer(input.getPayer());
@@ -42,23 +51,16 @@ public class InvoiceManagementApplicationService {
 
     @Transactional
     public void processPayment(UUID invoiceId) {
-        Invoice invoice = invoiceRepository.findById(invoiceId).orElseThrow(
-                () -> new InvoiceNotFoundException("Invoice not found"));
+        Invoice invoice = invoiceRepository.findById(invoiceId)
+                .orElseThrow(() ->
+                        new InvoiceNotFoundException("Invoice not found"));
 
         PaymentRequest paymentRequest = toPaymentRequest(invoice);
 
-        Payment payment;
+        Payment payment = paymentGatewayService.capture(paymentRequest);
 
-        try {
-            payment = paymentGatewayService.capture(paymentRequest);
-        } catch (Exception e) {
-            String errorMessage = "Payment capture failed";
-            log.error(errorMessage);
-            invoice.cancel(errorMessage);
-            invoiceRepository.save(invoice);
-            return;
-        }
         invoicingService.assignPayment(invoice, payment);
+
         invoiceRepository.saveAndFlush(invoice);
     }
 
