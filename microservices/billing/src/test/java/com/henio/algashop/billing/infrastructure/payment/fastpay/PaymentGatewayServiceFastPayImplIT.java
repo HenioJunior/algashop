@@ -9,6 +9,8 @@ import com.henio.algashop.billing.domain.model.invoice.payment.Payment;
 import com.henio.algashop.billing.domain.model.invoice.payment.PaymentRequest;
 import com.henio.algashop.billing.infrastructure.AbstractFastPayIT;
 import jakarta.transaction.Transactional;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,6 +29,16 @@ class PaymentGatewayServiceFastPayImplIT extends AbstractFastPayIT {
 
     @Autowired
     private CreditCardRepository creditCardRepository;
+
+    @BeforeAll
+    public static void beforeAll() {
+        startMock();
+    }
+
+    @AfterAll
+    public static void afterAll() {
+        stopMock();
+    }
 
 
     @Test
