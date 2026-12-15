@@ -1,8 +1,8 @@
 package com.henio.algashop.billing.domain.model.invoice;
 
 import java.math.BigDecimal;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class InvoiceTestDataBuilder {
@@ -12,7 +12,7 @@ public class InvoiceTestDataBuilder {
     private Payer payer = aPayer();
     private PaymentMethod paymentMethod;
     private UUID creditCardId;
-    private Set<LineItem> items = new HashSet<>();
+    private  List<LineItem> items = new ArrayList<>();
     private InvoiceStatus status = InvoiceStatus.UNPAID;
     private String gatewayCode;
     private String cancelReason = "Test cancel reason";
@@ -45,17 +45,17 @@ public class InvoiceTestDataBuilder {
     }
 
     public InvoiceTestDataBuilder withoutItems() {
-        this.items = Set.of();
+        this.items = List.of();
         return this;
     }
 
-    public InvoiceTestDataBuilder items(Set<LineItem> items) {
+    public InvoiceTestDataBuilder items(List<LineItem> items) {
         this.items = items;
         return this;
     }
 
     public InvoiceTestDataBuilder items(LineItem... items) {
-        this.items = Set.of(items);
+        this.items = List.of(items);
         return this;
     }
 

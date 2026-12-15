@@ -4,6 +4,7 @@ import com.henio.algashop.billing.domain.model.creditcard.CreditCardProviderServ
 import com.henio.algashop.billing.domain.model.creditcard.LimitedCreditCard;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -24,9 +25,19 @@ public class CreditCardProviderServiceFastPayImpl implements CreditCardProviderS
                 .customerCode(customerId.toString())
                 .build();
 
-        FastPayCreditCardResponse response = fastPayCreditCardAPIClient.create(request);
+        try {
+            FastPayCreditCardResponse response =
+                    fastPayCreditCardAPIClient.create(request);
 
-        return toLimitedCreditCard(response);
+            return toLimitedCreditCard(response);
+
+        } catch (HttpClientErrorException e) {
+
+            String responseBody = e.getResponseBodyAsString();
+            HttpStatusCode statusCode = e.getStatusCode();
+
+            throw e;
+        }
     }
 
     @Override

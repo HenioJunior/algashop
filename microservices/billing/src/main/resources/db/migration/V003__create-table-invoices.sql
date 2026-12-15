@@ -1,27 +1,42 @@
 create table invoices (
-                          id uuid not null,
-                          order_id varchar(255) not null,
-                          customer_id uuid not null,
-                          issued_at timestamp with time zone not null,
-                          paid_at timestamp with time zone,
-                          canceled_at timestamp with time zone,
-                          expires_at timestamp with time zone,
-                          total_amount numeric(38,2) not null,
-                          status varchar(255) not null,
-                          payment_settings_id uuid,
-                          payer_full_name varchar(255),
-                          payer_document varchar(255),
-                          payer_phone varchar(255),
-                          payer_email varchar(255),
-                          payer_address_street varchar(255),
-                          payer_address_number varchar(255),
-                          payer_address_complement varchar(255),
-                          payer_address_neighborhood varchar(255),
-                          payer_address_city varchar(255),
-                          payer_address_state varchar(255),
-                          payer_address_zip_code varchar(255),
-                          cancel_reason varchar(255),
-                          primary key (id)
+  id uuid not null,
+  order_id varchar(255) not null,
+  customer_id uuid not null,
+
+  issued_at timestamp with time zone not null,
+  paid_at timestamp with time zone,
+  canceled_at timestamp with time zone,
+  expires_at timestamp with time zone,
+
+  total_amount numeric(38,2) not null,
+  status varchar(255) not null,
+  payment_settings_id uuid,
+
+  payer_full_name varchar(255),
+  payer_document varchar(255),
+  payer_phone varchar(255),
+  payer_email varchar(255),
+
+  payer_address_street varchar(255),
+  payer_address_number varchar(255),
+  payer_address_complement varchar(255),
+  payer_address_neighborhood varchar(255),
+  payer_address_city varchar(255),
+  payer_address_state varchar(255),
+  payer_address_zip_code varchar(255),
+
+  cancel_reason varchar(255),
+
+-- Auditing
+  created_by_user_id uuid,
+  created_at timestamp with time zone,
+  last_modified_by_user_id uuid,
+  last_modified_date timestamp with time zone,
+
+-- Optimistic locking
+  version bigint,
+
+  primary key (id)
 );
 
 create index idx_invoices_customer_id

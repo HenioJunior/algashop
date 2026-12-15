@@ -11,12 +11,17 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CreditCardManagementService {
 
-    private CreditCardRepository creditCardRepository;
-    private CreditCardProviderService creditCardProviderService;
+    private final CreditCardRepository creditCardRepository;
+    private final CreditCardProviderService creditCardProviderService;
 
     @Transactional
     public UUID register(TokenizedCreditCardInput input) {
-        LimitedCreditCard limitedCreditCard = creditCardProviderService.register(input.getCustomerId(), input.getTokenizedCard());
+
+        LimitedCreditCard limitedCreditCard =
+                creditCardProviderService.register(
+                    input.getCustomerId(),
+                    input.getTokenizedCard()
+        );
 
         CreditCard creditCard = CreditCard.brandNew(
                 input.getCustomerId(),
@@ -27,7 +32,9 @@ public class CreditCardManagementService {
                 limitedCreditCard.getGatewayCode()
         );
 
-        return creditCard.getCustomerId();
+        creditCardRepository.saveAndFlush(creditCard);
+
+        return creditCard.getId();
     }
 
     @Transactional

@@ -9,7 +9,10 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -91,7 +94,7 @@ public class Invoice extends AbstractAuditableAggregateRoot<Invoice> {
     @ElementCollection
     @CollectionTable(name = "invoice_line_items",
             joinColumns = @JoinColumn(name = "invoice_id"))
-    private Set<LineItem> items = new HashSet<>();
+    private List<LineItem> items = new ArrayList<>();
 
     private String cancelReason;
 
@@ -99,7 +102,7 @@ public class Invoice extends AbstractAuditableAggregateRoot<Invoice> {
             String orderId,
             UUID customerId,
             Payer payer,
-            Set<LineItem> items
+            List<LineItem> items
     ) {
         Objects.requireNonNull(customerId, "Customer ID cannot be null");
         Objects.requireNonNull(payer, "Payer cannot be null");

@@ -1,10 +1,16 @@
 package com.henio.algashop.billing.application.creditcard.query;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.UUID;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class CreditCardOutput {
     private UUID id;
     private String lastNumbers;

@@ -5,5 +5,5 @@ import java.util.UUID;
 
 public interface CreditCardQueryService {
     CreditCardOutput findOne(UUID customerId, UUID creditCardId);
-    List<CreditCardOutput> findAllByCustomerId(UUID customerId);
+    List<CreditCardOutput> findAllByCustomer(UUID customerId);
 }
