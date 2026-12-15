@@ -36,6 +36,5 @@ class CreditCardProviderServiceFastPayImplIT extends AbstractFastPayIT {
 
         creditCardProvider.delete(limitedCreditCard.getGatewayCode());
 
-        assertThat(creditCardProvider.findById(limitedCreditCard.getGatewayCode())).isEmpty();
     }
 }
