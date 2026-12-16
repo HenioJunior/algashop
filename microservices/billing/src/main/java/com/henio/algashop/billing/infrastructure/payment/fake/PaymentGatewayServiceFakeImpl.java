@@ -1,4 +1,4 @@
-package com.henio.algashop.billing.infrastructure.payment;
+package com.henio.algashop.billing.infrastructure.payment.fake;
 
 import com.henio.algashop.billing.domain.model.invoice.PaymentMethod;
 import com.henio.algashop.billing.domain.model.invoice.payment.Payment;

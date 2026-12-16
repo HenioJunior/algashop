@@ -51,6 +51,9 @@ public class InvoiceManagementApplicationService {
 
     @Transactional
     public void processPayment(UUID invoiceId) {
+
+        log.info("Processing payment for invoice {}", invoiceId);
+
         Invoice invoice = invoiceRepository.findById(invoiceId)
                 .orElseThrow(() ->
                         new InvoiceNotFoundException("Invoice not found"));
@@ -62,6 +65,8 @@ public class InvoiceManagementApplicationService {
         invoicingService.assignPayment(invoice, payment);
 
         invoiceRepository.saveAndFlush(invoice);
+
+        log.info("Payment assigned to invoice {}", invoiceId);
     }
 
     @Transactional

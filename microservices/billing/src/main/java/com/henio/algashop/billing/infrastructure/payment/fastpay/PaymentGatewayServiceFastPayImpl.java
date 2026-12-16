@@ -12,6 +12,7 @@ import com.henio.algashop.billing.infrastructure.payment.AlgashopPaymentProperti
 import com.henio.algashop.billing.shared.BadGatewayException;
 import com.henio.algashop.billing.shared.GatewayTimeoutException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.ResourceAccessException;
@@ -19,8 +20,12 @@ import org.springframework.web.client.RestClientException;
 
 import java.util.UUID;
 
+@Slf4j
 @Service
-@ConditionalOnProperty(name = "algashop.integrations.payment.provider", havingValue = "FASTPAY")
+@ConditionalOnProperty(
+        name = "algashop.integrations.payment.provider",
+        havingValue = "FASTPAY"
+)
 @RequiredArgsConstructor
 public class PaymentGatewayServiceFastPayImpl implements PaymentGatewayService {
 
@@ -38,6 +43,9 @@ public class PaymentGatewayServiceFastPayImpl implements PaymentGatewayService {
         try {
             FastPayPaymentResponse response =
                     fastPayPaymentAPIClient.capture(fastPayPaymentRequest);
+
+            log.info("FastPay payment capture completed for invoice {}",
+                    paymentRequest.getInvoiceId());
 
             return convertToPayment(response);
 

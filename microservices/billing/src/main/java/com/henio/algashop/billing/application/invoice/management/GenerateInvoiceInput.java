@@ -1,7 +1,6 @@
 package com.henio.algashop.billing.application.invoice.management;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -17,7 +16,6 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 public class GenerateInvoiceInput{
-    @NotBlank
     private String orderId;
     @NotNull
     private UUID customerId;

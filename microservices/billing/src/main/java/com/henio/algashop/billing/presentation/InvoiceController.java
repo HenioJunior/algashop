@@ -6,7 +6,6 @@ import com.henio.algashop.billing.application.invoice.query.InvoiceOutput;
 import com.henio.algashop.billing.application.invoice.query.InvoiceQueryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,7 +14,6 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/orders/{orderId}/invoice")
 @RequiredArgsConstructor
-@Slf4j
 public class InvoiceController {
 
     private final InvoiceQueryService invoiceQueryService;

@@ -49,7 +49,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                                 fieldError,
                                 LocaleContextHolder.getLocale()
                         ),
-                        (firstMessage, secondMessage) -> firstMessage
+                        (firstMessage, _) -> firstMessage
                 ));
 
         problemDetail.setProperty("fields", fieldErrors);
@@ -120,6 +120,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     public ProblemDetail handleGatewayTimeoutException(
             GatewayTimeoutException ex) {
 
+        logger.error("Payment gateway is unavailable or timed out", ex);
+
         ProblemDetail problemDetail =
                 ProblemDetail.forStatus(HttpStatus.GATEWAY_TIMEOUT);
 
@@ -133,6 +135,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(BadGatewayException.class)
     public ProblemDetail handleBadGatewayException(
             BadGatewayException ex) {
+
+        logger.error("An unexpected payment gateway error occurred", ex);
 
         ProblemDetail problemDetail =
                 ProblemDetail.forStatus(HttpStatus.BAD_GATEWAY);
