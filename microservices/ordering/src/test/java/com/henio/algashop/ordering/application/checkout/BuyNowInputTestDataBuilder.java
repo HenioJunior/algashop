@@ -4,6 +4,7 @@ import com.henio.algashop.ordering.application.commons.AddressData;
 import com.henio.algashop.ordering.application.order.query.BillingData;
 import com.henio.algashop.ordering.application.order.query.RecipientData;
 import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
+import com.henio.algashop.ordering.domain.model.order.CreditCardId;
 import com.henio.algashop.ordering.domain.model.product.ProductTestDataBuilder;
 
 public class BuyNowInputTestDataBuilder {
@@ -14,6 +15,7 @@ public class BuyNowInputTestDataBuilder {
                 .customerId(CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID.value())
                 .quantity(2)
                 .paymentMethod("CREDIT_CARD")
+                .creditCardId(new CreditCardId().id())
                 .shipping(ShippingInput.builder()
                         .recipient(RecipientData.builder()
                                 .firstName("John")

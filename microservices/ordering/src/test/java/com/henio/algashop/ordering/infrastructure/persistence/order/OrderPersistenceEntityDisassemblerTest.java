@@ -13,21 +13,21 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class OrderPersistenceDisassemblerTest {
+class OrderPersistenceEntityDisassemblerTest {
 
-    private OrderPersistenceDisassembler disassembler;
-    private OrderItemPersistenceDisassembler itemDisassembler;
+    private OrderPersistenceEntityDisassembler disassembler;
+    private OrderItemPersistenceEntityDisassembler itemDisassembler;
 
     @BeforeEach
     void setUp() {
-        itemDisassembler = new OrderItemPersistenceDisassembler();
-        disassembler = new OrderPersistenceDisassembler(itemDisassembler);
+        itemDisassembler = new OrderItemPersistenceEntityDisassembler();
+        disassembler = new OrderPersistenceEntityDisassembler(itemDisassembler);
     }
 
     @Test
     void shouldConvertFromPersistence() {
         OrderPersistenceEntity persistenceEntity = OrderPersistenceEntityTestDataBuilder.existingOrder();
-        Order domainEntity = disassembler.toDomain(persistenceEntity);
+        Order domainEntity = disassembler.toDomainEntity(persistenceEntity);
         assertThat(domainEntity).satisfies(
                 s -> assertThat(s.id()).isEqualTo(new OrderId(TSID.from(persistenceEntity.getId()))),
                 s -> assertThat(s.customerId()).isEqualTo(new CustomerId(persistenceEntity.getCustomer().getId())),

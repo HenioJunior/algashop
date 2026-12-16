@@ -23,10 +23,10 @@ import org.springframework.transaction.annotation.Transactional;
 @DataJpaTest
 @Import({
         OrdersPersistenceAdapter.class,
-        OrderPersistenceAssembler.class,
-        OrderItemPersistenceAssembler.class,
-        OrderPersistenceDisassembler.class,
-        OrderItemPersistenceDisassembler.class,
+        OrderPersistenceEntityAssembler.class,
+        OrderItemPersistenceEntityAssembler.class,
+        OrderPersistenceEntityDisassembler.class,
+        OrderItemPersistenceEntityDisassembler.class,
         CustomersPersistenceAdapter.class,
         CustomerPersistenceAssembler.class,
         CustomerPersistenceDisassembler.class,

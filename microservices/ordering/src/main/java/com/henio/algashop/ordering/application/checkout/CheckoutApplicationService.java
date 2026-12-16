@@ -4,12 +4,14 @@ import com.henio.algashop.ordering.domain.model.commons.ZipCode;
 import com.henio.algashop.ordering.domain.model.customer.Customer;
 import com.henio.algashop.ordering.domain.model.customer.Customers;
 import com.henio.algashop.ordering.domain.model.customer.exception.CustomerNotFoundException;
+import com.henio.algashop.ordering.domain.model.order.CreditCardId;
 import com.henio.algashop.ordering.domain.model.order.Order;
 import com.henio.algashop.ordering.domain.model.order.Orders;
 import com.henio.algashop.ordering.domain.model.order.PaymentMethod;
 import com.henio.algashop.ordering.domain.model.order.service.CheckoutService;
 import com.henio.algashop.ordering.domain.model.order.shipping.OriginAddressService;
 import com.henio.algashop.ordering.domain.model.order.shipping.ShippingCostService;
+import com.henio.algashop.ordering.domain.model.shared.DomainException;
 import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCart;
 import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCartId;
 import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCarts;
@@ -43,6 +45,15 @@ public class CheckoutApplicationService {
 
         PaymentMethod paymentMethod = PaymentMethod.valueOf(input.getPaymentMethod());
 
+        CreditCardId creditCardId = null;
+
+        if(paymentMethod.equals(PaymentMethod.CREDIT_CARD)) {
+            if(input.getCreditCardId() == null) {
+                throw new DomainException("Credit card id is required");
+            }
+            creditCardId = new CreditCardId(input.getCreditCardId());
+        }
+
         ShoppingCart shoppingCart = shoppingCarts.ofId(shoppingCartId).orElseThrow(
                 () -> new ShoppingCartNotFoundException(shoppingCartId));
 
@@ -56,7 +67,8 @@ public class CheckoutApplicationService {
                 shoppingCart,
                 billingInputDisassembler.toDomainModel(input.getBilling()),
                 shippingInputDisassembler.toDomainModel(input.getShipping(), shippingCalculationResult),
-                paymentMethod);
+                paymentMethod,
+                creditCardId);
 
         orders.add(order);
         shoppingCarts.add(shoppingCart);

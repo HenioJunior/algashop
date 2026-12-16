@@ -13,6 +13,7 @@ import com.henio.algashop.ordering.domain.model.commons.Quantity;
 import com.henio.algashop.ordering.domain.model.product.Product;
 import com.henio.algashop.ordering.domain.model.customer.CustomerId;
 import lombok.Builder;
+import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -46,24 +47,7 @@ public class Order
     private final Set<OrderItem> items;
     private Long version;
 
-    private Order(CustomerId customerId) {
-        this.id = OrderId.generate();
-
-        this.customerId = Objects.requireNonNull(
-                customerId,
-                "Customer id is required"
-        );
-
-        this.totalAmount = Money.ZERO;
-        this.totalItems = Quantity.ZERO;
-        this.status = OrderStatus.DRAFT;
-        this.items = new HashSet<>();
-        this.version = null;
-    }
-
-    public static Order draft(CustomerId customerId) {
-        return new Order(customerId);
-    }
+    private CreditCardId creditCardId;
 
     @Builder(
             builderClassName = "ExistingOrderBuilder",
@@ -83,7 +67,8 @@ public class Order
             OrderStatus status,
             PaymentMethod paymentMethod,
             Set<OrderItem> items,
-            Long version
+            Long version,
+            CreditCardId creditCardId
     ) {
         this.id = Objects.requireNonNull(id, "Order id is required");
         this.customerId = Objects.requireNonNull(customerId, "Customer id is required");
@@ -99,7 +84,29 @@ public class Order
         this.paymentMethod = paymentMethod;
         this.items = Objects.requireNonNull(items, "Order items are required");
         this.version = version;
+        this.creditCardId = creditCardId;
     }
+
+    public static Order draft(CustomerId customerId) {
+        return new Order(
+                new OrderId(),
+                customerId,
+                Money.ZERO,
+                Quantity.ZERO,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                OrderStatus.DRAFT,
+                null,
+                new HashSet<>(),
+                null,
+                null
+        );
+    }
+
 
     public void addItem(Product product, Quantity quantity) {
         Objects.requireNonNull(product, "Product cannot be null");
@@ -164,10 +171,14 @@ public class Order
         publishDomainEvent(new OrderCanceledEvent(id, customerId, canceledAt));
     }
 
-    public void changePaymentMethod(PaymentMethod newPaymentMethod) {
-        Objects.requireNonNull(newPaymentMethod, "Payment method cannot be null");
+    public void changePaymentMethod(PaymentMethod paymentMethod, CreditCardId creditCardId) {
+        Objects.requireNonNull(paymentMethod, "Payment method cannot be null");
+        if(paymentMethod.equals(PaymentMethod.CREDIT_CARD)) {
+            Objects.requireNonNull(creditCardId, "Credit card id cannot be null");
+            this.creditCardId = creditCardId;
+        }
         verifyIfChangeable();
-        this.paymentMethod = newPaymentMethod;
+        this.paymentMethod = paymentMethod;
     }
 
     public void changeBilling(Billing newBilling) {
@@ -322,6 +333,10 @@ public class Order
 
     private void setVersion(Long version) {
         this.version = version;
+    }
+
+    public CreditCardId creditCardId() {
+        return creditCardId;
     }
 
     @Override

@@ -26,6 +26,10 @@ OrderWithProductInput:
       type: string
       example: GATEWAY_BALANCE
       nullable: false
+    creditCardId:
+      type: string
+      example: '01a2798b-12b6-7a7f-a5cc-1f2a797c65e0'
+      nullable: true
     shipping:
       $ref: order.yaml#/ShippingInput
     billing:
@@ -46,6 +50,10 @@ OrderWithShoppingCartInput:
       type: string
       example: GATEWAY_BALANCE
       nullable: false
+    creditCardId:
+      type: string
+      example: '01a2798b-12b6-7a7f-a5cc-1f2a797c65e0'
+      nullable: true
     shipping:
       $ref: order.yaml#/ShippingInput
     billing:
@@ -65,6 +73,7 @@ Order:
   - items
   - shipping
   - billing
+  - creditCardId
   properties:
     id:
       type: string
@@ -97,6 +106,9 @@ Order:
       $ref: order.yaml#/OrderStatus
     paymentMethod:
       $ref: order.yaml#/PaymentMethod
+    creditCardId:
+      type: string
+      example: '01a2798b-12b6-7a7f-a5cc-1f2a797c65e0'
     shipping:
       $ref: order.yaml#/Shipping
     billing:

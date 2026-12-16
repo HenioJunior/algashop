@@ -57,7 +57,8 @@ class BuyNowServiceTest {
                 billing,
                 shipping,
                 quantity,
-                paymentMethod
+                paymentMethod,
+                new CreditCardId()
         );
 
         assertThat(order).isNotNull();
@@ -97,7 +98,8 @@ class BuyNowServiceTest {
                         billing,
                         shipping,
                         quantity,
-                        paymentMethod
+                        paymentMethod,
+                        new CreditCardId()
                 ));
     }
 
@@ -117,7 +119,8 @@ class BuyNowServiceTest {
                         billing,
                         shipping,
                         quantity,
-                        paymentMethod
+                        paymentMethod,
+                        new CreditCardId()
                 ));
     }
 
@@ -135,7 +138,7 @@ class BuyNowServiceTest {
         Quantity quantity = new Quantity(3);
         PaymentMethod paymentMethod = PaymentMethod.CREDIT_CARD;
 
-        Order order = buyNowService.buyNow(product, customer, billing, shipping, quantity, paymentMethod);
+        Order order = buyNowService.buyNow(product, customer, billing, shipping, quantity, paymentMethod, new CreditCardId());
 
         assertThat(order).isNotNull();
         assertThat(order.id()).isNotNull();

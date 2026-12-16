@@ -64,7 +64,8 @@ class CheckoutServiceTest {
                 shoppingCart,
                 billing,
                 shipping,
-                paymentMethod
+                paymentMethod,
+                new CreditCardId()
         );
 
         assertThat(order).isNotNull();
@@ -131,7 +132,8 @@ class CheckoutServiceTest {
                 shoppingCart,
                 billing,
                 shipping,
-                paymentMethod
+                paymentMethod,
+                new CreditCardId()
         );
 
         assertThat(shoppingCart.containsUnavailableItems()).isTrue();
@@ -157,7 +159,8 @@ class CheckoutServiceTest {
                 shoppingCart,
                 billing,
                 shipping,
-                paymentMethod
+                paymentMethod,
+                new CreditCardId()
         );
 
         assertThatExceptionOfType(ShoppingCartCantProceedToCheckoutException.class)
@@ -189,7 +192,8 @@ class CheckoutServiceTest {
                 shoppingCart,
                 billing,
                 shipping,
-                paymentMethod
+                paymentMethod,
+                new CreditCardId()
         );
 
         assertThat(order).isNotNull();

@@ -3,10 +3,7 @@ package com.henio.algashop.ordering.infrastructure.persistence.order;
 import com.henio.algashop.ordering.domain.model.commons.Money;
 import com.henio.algashop.ordering.domain.model.commons.Quantity;
 import com.henio.algashop.ordering.domain.model.customer.CustomerId;
-import com.henio.algashop.ordering.domain.model.order.Order;
-import com.henio.algashop.ordering.domain.model.order.OrderId;
-import com.henio.algashop.ordering.domain.model.order.OrderStatus;
-import com.henio.algashop.ordering.domain.model.order.PaymentMethod;
+import com.henio.algashop.ordering.domain.model.order.*;
 import io.hypersistence.tsid.TSID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -15,11 +12,15 @@ import java.util.Objects;
 
 @RequiredArgsConstructor
 @Component
-public class OrderPersistenceDisassembler {
+public class OrderPersistenceEntityDisassembler {
 
-    private final OrderItemPersistenceDisassembler itemDisassembler;
+    private final OrderItemPersistenceEntityDisassembler itemDisassembler;
 
-    public Order toDomain(OrderPersistenceEntity persistenceEntity) {
+    public Order toDomainEntity(OrderPersistenceEntity persistenceEntity) {
+
+        CreditCardId creditCardId =
+                persistenceEntity.getCreditCardId() != null ? new CreditCardId(persistenceEntity.getCreditCardId()) : null;
+
         return Order.existing()
                 .id(new OrderId(TSID.from(persistenceEntity.getId())))
                 .customerId(new CustomerId(Objects.requireNonNull(
@@ -37,6 +38,7 @@ public class OrderPersistenceDisassembler {
                         : PaymentMethod.valueOf(
                         persistenceEntity.getPaymentMethod()
                 ))
+                .creditCardId(creditCardId)
                 .items(itemDisassembler.toDomain(persistenceEntity.getItems()))
                 .version(persistenceEntity.getVersion())
                 .build();

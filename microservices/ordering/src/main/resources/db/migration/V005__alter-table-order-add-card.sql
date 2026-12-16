@@ -1,0 +1,1 @@
+alter table orders add credit_card_id uuid null;

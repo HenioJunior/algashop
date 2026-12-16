@@ -2,10 +2,7 @@ package com.henio.algashop.ordering.domain.model.order.service;
 
 import com.henio.algashop.ordering.domain.model.commons.Money;
 import com.henio.algashop.ordering.domain.model.customer.Customer;
-import com.henio.algashop.ordering.domain.model.order.Billing;
-import com.henio.algashop.ordering.domain.model.order.CustomerHaveFreeShippingSpecification;
-import com.henio.algashop.ordering.domain.model.order.Order;
-import com.henio.algashop.ordering.domain.model.order.PaymentMethod;
+import com.henio.algashop.ordering.domain.model.order.*;
 import com.henio.algashop.ordering.domain.model.order.shipping.Shipping;
 import com.henio.algashop.ordering.domain.model.product.Product;
 import com.henio.algashop.ordering.domain.model.shared.DomainService;
@@ -27,7 +24,8 @@ public class CheckoutService {
             ShoppingCart shoppingCart,
             Billing billing,
             Shipping shipping,
-            PaymentMethod paymentMethod
+            PaymentMethod paymentMethod,
+            CreditCardId creditCardId
     ) {
         Objects.requireNonNull(customer, "Customer is required");
         Objects.requireNonNull(shoppingCart, "Shopping cart is required");
@@ -51,7 +49,7 @@ public class CheckoutService {
             order.changeShipping(shipping);
         }
         
-        order.changePaymentMethod(paymentMethod);
+        order.changePaymentMethod(paymentMethod, creditCardId);
 
         addShoppingCartItemsToOrder(shoppingCart, order);
 

@@ -18,13 +18,15 @@ import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
-public class OrderPersistenceAssembler {
+public class OrderPersistenceEntityAssembler {
 
-    private final OrderItemPersistenceAssembler itemAssembler;
+    private final OrderItemPersistenceEntityAssembler itemAssembler;
     private final CustomerPersistenceEntityRepository customerRepository;
 
     public OrderPersistenceEntity fromDomain(Order order) {
         Objects.requireNonNull(order, "Order is required");
+
+        var creditCardId = order.creditCardId() != null ? order.creditCardId().id() : null;
 
         OrderPersistenceEntity entity = OrderPersistenceEntity.builder()
                 .id(order.id().value().toLong())
@@ -33,6 +35,7 @@ public class OrderPersistenceAssembler {
                 .totalItems(order.totalItems().value())
                 .status(order.status().toString())
                 .paymentMethod(order.paymentMethod().toString())
+                .creditCardId(creditCardId)
                 .placedAt(order.placedAt())
                 .paidAt(order.paidAt())
                 .canceledAt(order.canceledAt())

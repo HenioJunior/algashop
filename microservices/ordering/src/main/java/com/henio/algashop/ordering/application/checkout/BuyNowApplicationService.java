@@ -6,10 +6,7 @@ import com.henio.algashop.ordering.domain.model.customer.Customer;
 import com.henio.algashop.ordering.domain.model.customer.CustomerId;
 import com.henio.algashop.ordering.domain.model.customer.Customers;
 import com.henio.algashop.ordering.domain.model.customer.exception.CustomerNotFoundException;
-import com.henio.algashop.ordering.domain.model.order.Billing;
-import com.henio.algashop.ordering.domain.model.order.Order;
-import com.henio.algashop.ordering.domain.model.order.Orders;
-import com.henio.algashop.ordering.domain.model.order.PaymentMethod;
+import com.henio.algashop.ordering.domain.model.order.*;
 import com.henio.algashop.ordering.domain.model.order.service.BuyNowService;
 import com.henio.algashop.ordering.domain.model.order.shipping.OriginAddressService;
 import com.henio.algashop.ordering.domain.model.order.shipping.Shipping;
@@ -18,6 +15,7 @@ import com.henio.algashop.ordering.domain.model.product.Product;
 import com.henio.algashop.ordering.domain.model.product.ProductCatalogService;
 import com.henio.algashop.ordering.domain.model.product.ProductId;
 import com.henio.algashop.ordering.domain.model.product.ProductNotFoundException;
+import com.henio.algashop.ordering.domain.model.shared.DomainException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,14 +44,21 @@ public class BuyNowApplicationService {
         Objects.requireNonNull(input, "Buy now input is required");
 
         PaymentMethod paymentMethod = PaymentMethod.valueOf(input.getPaymentMethod());
-
         CustomerId customerId = new CustomerId(input.getCustomerId());
+        Quantity quantity = new Quantity(input.getQuantity());
+        ProductId productId = new ProductId(input.getProductId());
+        CreditCardId creditCardId = null;
+
+        if(paymentMethod.equals(PaymentMethod.CREDIT_CARD)) {
+            if(input.getCreditCardId() == null) {
+                throw new DomainException("Credit card id is required");
+            }
+            creditCardId = new CreditCardId(input.getCreditCardId());
+        }
+
         Customer customer = customers.ofId(customerId)
                 .orElseThrow(() -> new CustomerNotFoundException(customerId));
 
-        Quantity quantity = new Quantity(input.getQuantity());
-
-        ProductId productId = new ProductId(input.getProductId());
         Product product = productCatalogService.ofId(productId)
                 .orElseThrow(()-> new ProductNotFoundException(productId));
 
@@ -69,7 +74,8 @@ public class BuyNowApplicationService {
                 billing,
                 shipping,
                 quantity,
-                paymentMethod
+                paymentMethod,
+                creditCardId
         );
 
         orders.add(order);

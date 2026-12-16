@@ -7,11 +7,11 @@ import com.henio.algashop.ordering.domain.model.customer.CustomerId;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomersPersistenceAdapter;
 import com.henio.algashop.ordering.infrastructure.persistence.order.OrdersPersistenceAdapter;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceAssembler;
-import com.henio.algashop.ordering.infrastructure.persistence.order.OrderItemPersistenceAssembler;
-import com.henio.algashop.ordering.infrastructure.persistence.order.OrderPersistenceAssembler;
+import com.henio.algashop.ordering.infrastructure.persistence.order.OrderItemPersistenceEntityAssembler;
+import com.henio.algashop.ordering.infrastructure.persistence.order.OrderPersistenceEntityAssembler;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceDisassembler;
-import com.henio.algashop.ordering.infrastructure.persistence.order.OrderItemPersistenceDisassembler;
-import com.henio.algashop.ordering.infrastructure.persistence.order.OrderPersistenceDisassembler;
+import com.henio.algashop.ordering.infrastructure.persistence.order.OrderItemPersistenceEntityDisassembler;
+import com.henio.algashop.ordering.infrastructure.persistence.order.OrderPersistenceEntityDisassembler;
 import com.henio.algashop.ordering.infrastructure.persistence.order.OrderPersistenceEntityRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,10 +33,10 @@ import java.util.function.Supplier;
 @DataJpaTest
 @Import({
         OrdersPersistenceAdapter.class,
-        OrderPersistenceAssembler.class,
-        OrderItemPersistenceAssembler.class,
-        OrderPersistenceDisassembler.class,
-        OrderItemPersistenceDisassembler.class,
+        OrderPersistenceEntityAssembler.class,
+        OrderItemPersistenceEntityAssembler.class,
+        OrderPersistenceEntityDisassembler.class,
+        OrderItemPersistenceEntityDisassembler.class,
         CustomersPersistenceAdapter.class,
         CustomerPersistenceAssembler.class,
         CustomerPersistenceDisassembler.class

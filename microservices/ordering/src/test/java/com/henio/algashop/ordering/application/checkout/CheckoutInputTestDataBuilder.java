@@ -3,6 +3,7 @@ package com.henio.algashop.ordering.application.checkout;
 import com.henio.algashop.ordering.application.commons.AddressData;
 import com.henio.algashop.ordering.application.order.query.BillingData;
 import com.henio.algashop.ordering.application.order.query.RecipientData;
+import com.henio.algashop.ordering.domain.model.order.CreditCardId;
 
 import static com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCartTestDataBuilder.DEFAULT_SHOPPING_CART_ID;
 
@@ -12,6 +13,7 @@ public class CheckoutInputTestDataBuilder {
         return CheckoutInput.builder()
                 .shoppingCartId(DEFAULT_SHOPPING_CART_ID.value())
                 .paymentMethod("CREDIT_CARD")
+                .creditCardId(new CreditCardId().id())
                 .shipping(ShippingInput.builder()
                         .recipient(RecipientData.builder()
                                 .firstName("John")

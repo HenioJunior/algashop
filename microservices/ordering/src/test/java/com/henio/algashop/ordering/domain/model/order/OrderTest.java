@@ -232,7 +232,7 @@ class OrderTest {
     void givenDraftOrder_whenChangePaymentMethod_thenShouldAllowChange() {
         Order order = Order.draft(CustomerId.generate());
 
-        order.changePaymentMethod(PaymentMethod.CREDIT_CARD);
+        order.changePaymentMethod(PaymentMethod.CREDIT_CARD, new CreditCardId());
 
         assertThat(order.paymentMethod())
                 .isEqualTo(PaymentMethod.CREDIT_CARD);
@@ -346,17 +346,18 @@ class OrderTest {
         Shipping shipping = ShippingTestDataBuilder.aShipping().build();
         Billing billing = BillingTestDataBuilder.aBilling().build();
         PaymentMethod paymentMethod = PaymentMethod.CREDIT_CARD;
+        CreditCardId creditCardId = new CreditCardId();
 
         order.addItem(product, initialQuantity);
         order.changeShipping(shipping);
-        order.changePaymentMethod(paymentMethod);
+        order.changePaymentMethod(paymentMethod, creditCardId);
         order.changeBilling(billing);
 
         order.place();
 
         List<ThrowableAssert.ThrowingCallable> operations = List.of(
                 () -> order.changeShipping(shipping),
-                () -> order.changePaymentMethod(paymentMethod),
+                () -> order.changePaymentMethod(paymentMethod, creditCardId),
                 () -> order.changeBilling(billing),
                 () -> order.addItem(ProductTestDataBuilder.aProduct().build(), new Quantity(1))
         );

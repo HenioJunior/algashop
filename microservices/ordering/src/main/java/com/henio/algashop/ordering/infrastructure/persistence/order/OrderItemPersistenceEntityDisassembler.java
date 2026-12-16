@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
-public class OrderItemPersistenceDisassembler {
+public class OrderItemPersistenceEntityDisassembler {
 
     public OrderItem toDomain(OrderItemPersistenceEntity persistenceEntity) {
         return OrderItem.existing()

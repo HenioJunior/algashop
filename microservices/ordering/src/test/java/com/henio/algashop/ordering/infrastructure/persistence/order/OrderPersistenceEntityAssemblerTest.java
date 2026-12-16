@@ -19,20 +19,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 
 @ExtendWith(MockitoExtension.class)
-class OrderPersistenceAssemblerTest {
+class OrderPersistenceEntityAssemblerTest {
 
     @Mock
     private CustomerPersistenceEntityRepository customerRepository;
 
-    private OrderPersistenceAssembler assembler;
+    private OrderPersistenceEntityAssembler assembler;
 
-    private OrderItemPersistenceAssembler itemAssembler;
+    private OrderItemPersistenceEntityAssembler itemAssembler;
 
     @BeforeEach
     public void setUp() {
-        itemAssembler = new OrderItemPersistenceAssembler();
+        itemAssembler = new OrderItemPersistenceEntityAssembler();
 
-        assembler = new OrderPersistenceAssembler(
+        assembler = new OrderPersistenceEntityAssembler(
                 itemAssembler,
                 customerRepository
         );

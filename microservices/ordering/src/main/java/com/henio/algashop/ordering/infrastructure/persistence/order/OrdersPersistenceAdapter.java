@@ -20,11 +20,11 @@ import java.util.Optional;
 public class OrdersPersistenceAdapter implements Orders {
 
     private final OrderPersistenceEntityRepository persistenceRepository;
-    private final OrderPersistenceAssembler assembler;
-    private final OrderPersistenceDisassembler disassembler;
+    private final OrderPersistenceEntityAssembler assembler;
+    private final OrderPersistenceEntityDisassembler disassembler;
 
-    public OrdersPersistenceAdapter(OrderPersistenceEntityRepository persistenceRepository, OrderPersistenceAssembler assembler,
-                                    OrderPersistenceDisassembler disassembler) {
+    public OrdersPersistenceAdapter(OrderPersistenceEntityRepository persistenceRepository, OrderPersistenceEntityAssembler assembler,
+                                    OrderPersistenceEntityDisassembler disassembler) {
         this.persistenceRepository = persistenceRepository;
         this.assembler = assembler;
         this.disassembler = disassembler;
@@ -33,7 +33,7 @@ public class OrdersPersistenceAdapter implements Orders {
     @Override
     public Optional<Order> ofId(OrderId orderId) {
         Optional<OrderPersistenceEntity> possibleEntity = persistenceRepository.findById(orderId.value().toLong());
-        return possibleEntity.map(disassembler::toDomain);
+        return possibleEntity.map(disassembler::toDomainEntity);
     }
 
 
@@ -72,7 +72,7 @@ public class OrdersPersistenceAdapter implements Orders {
         List<OrderPersistenceEntity> entities = persistenceRepository.placedByCustomerInYear(
                 customerId.value(), year.getValue());
 
-        return entities.stream().map(disassembler::toDomain).toList();
+        return entities.stream().map(disassembler::toDomainEntity).toList();
     }
 
     @Override
