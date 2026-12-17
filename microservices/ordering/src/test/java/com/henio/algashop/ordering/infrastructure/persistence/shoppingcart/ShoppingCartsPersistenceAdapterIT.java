@@ -8,12 +8,13 @@ import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCartId;
 import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCartTestDataBuilder;
 import com.henio.algashop.ordering.domain.model.shoppingcart.exception.ShoppingCartNotFoundException;
 import com.henio.algashop.ordering.infrastructure.persistence.SpringDataAuditingConfig;
-import com.henio.algashop.ordering.infrastructure.persistence.customer.*;
+import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceAssembler;
+import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceDisassembler;
+import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomersPersistenceAdapter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Propagation;
@@ -33,7 +34,6 @@ import static org.assertj.core.api.Assertions.assertThat;
         CustomerPersistenceDisassembler.class,
         SpringDataAuditingConfig.class
 })
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class ShoppingCartsPersistenceAdapterIT {
 
     private static final ShoppingCartId EXISTING_SHOPPING_CART_ID =

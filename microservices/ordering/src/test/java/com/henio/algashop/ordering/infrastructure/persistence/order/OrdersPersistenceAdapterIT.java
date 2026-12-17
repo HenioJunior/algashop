@@ -4,16 +4,15 @@ package com.henio.algashop.ordering.infrastructure.persistence.order;
 import com.henio.algashop.ordering.domain.model.order.Order;
 import com.henio.algashop.ordering.domain.model.order.OrderStatus;
 import com.henio.algashop.ordering.domain.model.order.OrderTestDataBuilder;
-import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceAssembler;
-import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomersPersistenceAdapter;
 import com.henio.algashop.ordering.infrastructure.persistence.SpringDataAuditingConfig;
+import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceAssembler;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceDisassembler;
+import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomersPersistenceAdapter;
 import lombok.RequiredArgsConstructor;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Propagation;
@@ -32,7 +31,6 @@ import org.springframework.transaction.annotation.Transactional;
         CustomerPersistenceDisassembler.class,
         SpringDataAuditingConfig.class
 })
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @TestPropertySource(properties = "spring.flyway.locations=classpath:db/migration, classpath:db/testData")
 class OrdersPersistenceAdapterIT {
 

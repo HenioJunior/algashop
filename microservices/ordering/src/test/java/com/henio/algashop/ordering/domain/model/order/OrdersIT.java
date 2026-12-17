@@ -1,24 +1,18 @@
 package com.henio.algashop.ordering.domain.model.order;
 
-import com.henio.algashop.ordering.domain.model.customer.Customers;
-import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
 import com.henio.algashop.ordering.domain.model.commons.Money;
 import com.henio.algashop.ordering.domain.model.customer.CustomerId;
-import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomersPersistenceAdapter;
-import com.henio.algashop.ordering.infrastructure.persistence.order.OrdersPersistenceAdapter;
+import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
+import com.henio.algashop.ordering.domain.model.customer.Customers;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceAssembler;
-import com.henio.algashop.ordering.infrastructure.persistence.order.OrderItemPersistenceEntityAssembler;
-import com.henio.algashop.ordering.infrastructure.persistence.order.OrderPersistenceEntityAssembler;
 import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomerPersistenceDisassembler;
-import com.henio.algashop.ordering.infrastructure.persistence.order.OrderItemPersistenceEntityDisassembler;
-import com.henio.algashop.ordering.infrastructure.persistence.order.OrderPersistenceEntityDisassembler;
-import com.henio.algashop.ordering.infrastructure.persistence.order.OrderPersistenceEntityRepository;
+import com.henio.algashop.ordering.infrastructure.persistence.customer.CustomersPersistenceAdapter;
+import com.henio.algashop.ordering.infrastructure.persistence.order.*;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -41,7 +35,6 @@ import java.util.function.Supplier;
         CustomerPersistenceAssembler.class,
         CustomerPersistenceDisassembler.class
 })
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class OrdersIT {
 
     private final Orders orders;
