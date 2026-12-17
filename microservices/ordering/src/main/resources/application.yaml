@@ -1,34 +1,14 @@
 spring:
-  application:
-    name: ordering
-  datasource:
-    url: 'jdbc:postgresql://localhost:5432/ordering'
-    username: postgres
-    password: 'postgres'
-
-  jpa:
-    hibernate:
-      ddl-auto: none
-    show-sql: 'true'
-
-  flyway:
-    enabled: true
-    locations: classpath:db/migration, classpath:db/insertData
-    user: postgres
-    password: 'postgres'
-    url: 'jdbc:postgresql://localhost:5432/ordering'
-
-algashop:
-  integrations:
-    shipping.provider: "RAPIDEX"
-    rapidex.url: "http://localhost:8787"
-    product-catalog.url: "http://localhost:8787"
-
-springdoc:
-  swagger-ui:
-    url: /openapi-bundled.yaml
-    disable-swagger-default-url: true
-
-logging:
-  level:
-    com.henio.algashop.ordering.presentation.ApiExceptionHandler: DEBUG
+  profiles:
+    active: development
+    group:
+      development:
+        - base
+        - development-env
+      docker:
+        - base
+        - development-env
+        - docker-env
+      production:
+        - base
+        - production-env

@@ -1,6 +1,4 @@
 spring:
-  application:
-    name: ordering
   datasource:
     url: 'jdbc:postgresql://localhost:5432/ordering_test'
     username: postgres
@@ -27,6 +25,6 @@ spring:
 
 algashop:
   integrations:
-    shipping.provider: "LOCAL"
+    shipping.provider: "FAKE"
     rapidex.url: "http://localhost:8782"
     product-catalog.url: "http://localhost:8783"
