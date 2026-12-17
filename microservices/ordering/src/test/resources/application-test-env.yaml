@@ -19,12 +19,9 @@ spring:
       - classpath:db/migration
       - classpath:db/testData
     clean-disabled: true
-    user: postgres
-    password: 'postgres'
-    url: 'jdbc:postgresql://localhost:5432/ordering_test'
 
 algashop:
   integrations:
-    shipping.provider: "FAKE"
+    shipping.provider: "LOCAL"
     rapidex.url: "http://localhost:8782"
     product-catalog.url: "http://localhost:8783"

@@ -5,10 +5,10 @@ import com.henio.algashop.billing.domain.model.creditcard.CreditCardRepository;
 import com.henio.algashop.billing.domain.model.creditcard.CreditCardTestDataBuilder;
 import com.henio.algashop.billing.domain.model.invoice.*;
 import com.henio.algashop.billing.domain.model.invoice.payment.Payment;
-import com.henio.algashop.billing.domain.model.invoice.payment.PaymentGatewayService;
 import com.henio.algashop.billing.domain.model.invoice.payment.PaymentRequest;
 import com.henio.algashop.billing.domain.model.invoice.payment.PaymentStatus;
 import com.henio.algashop.billing.infrastructure.listener.InvoiceEventListener;
+import com.henio.algashop.billing.infrastructure.payment.fastpay.PaymentGatewayServiceFastPayImpl;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +39,7 @@ class InvoiceManagementApplicationServiceIT {
     private InvoicingService invoicingService;
 
     @MockitoBean
-    private PaymentGatewayService paymentGatewayService;
+    private PaymentGatewayServiceFastPayImpl paymentGatewayService;
 
     @MockitoSpyBean
     private InvoiceEventListener invoiceEventListener;
@@ -60,7 +60,10 @@ class InvoiceManagementApplicationServiceIT {
         CreditCard creditCard = CreditCardTestDataBuilder.aCreditCard().build();
         creditCardRepository.save(creditCard);
 
-        GenerateInvoiceInput input = GenerateInvoiceInputTestDataBuilder.anInput().build();
+        GenerateInvoiceInput input = GenerateInvoiceInputTestDataBuilder
+                .anInput()
+                .customerId(creditCard.getCustomerId())
+                .build();
 
         input.setPaymentSettings(
                 PaymentSettingsInput.builder()
@@ -68,6 +71,9 @@ class InvoiceManagementApplicationServiceIT {
                         .method(PaymentMethod.CREDIT_CARD)
                         .build()
         );
+
+        assertThat(input.getCustomerId())
+                .isEqualTo(creditCard.getCustomerId());
 
         UUID invoiceId = applicationService.generate(input);
 

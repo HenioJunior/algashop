@@ -13,7 +13,7 @@ public class GenerateInvoiceInputTestDataBuilder {
                 .customerId(UUID.randomUUID())
                 .paymentSettings(PaymentSettingsInput.builder()
                         .method(PaymentMethod.CREDIT_CARD)
-                        .creditCardId(UUID.randomUUID())
+                        .creditCardId(UUID.fromString("01a28468-19eb-7709-8ea2-60cdebf81b65"))
                         .build())
                 .payer(PayerData.builder()
                         .fullName("John Doe")
