@@ -1,10 +1,9 @@
-set session_replication_role = 'replica';
-
-delete from order_items;
-delete from "orders";
-delete from shopping_cart_items;
-delete from shopping_carts;
-delete from customers;
+TRUNCATE TABLE
+    order_items,
+    orders,
+    shopping_cart_items,
+    shopping_carts,
+    customers;
 
 insert into customers (id, archived, archived_at, birth_date, created_by_user_id, document, email, first_name, last_modified_at, last_modified_by_user_id, last_name, loyalty_points, phone, promotion_notifications_allowed, registered_at, address_city, address_complement, address_neighborhood, address_number, address_state, address_street, address_zip_code, version) values('41cdc65c-6158-48b0-a8e6-34c0ff8fd74e', true, '2024-06-07 18:45:36.429', NULL, NULL, '00000', '6e148bd5-a904-46a1-bcd4-a39706d9@anonymous.com', 'Anonymous', '2024-06-07 18:45:36.473', NULL, 'Anonymous', 0, '1000000000', false, '2024-06-07 18:42:44.361', 'Anonymized', NULL, 'Anonymized', 'Anonymized', 'Anonymized', 'Anonymized', '00000', 1);
 insert into customers (id, archived, archived_at, birth_date, created_by_user_id, document, email, first_name, last_modified_at, last_modified_by_user_id, last_name, loyalty_points, phone, promotion_notifications_allowed, registered_at, address_city, address_complement, address_neighborhood, address_number, address_state, address_street, address_zip_code, version) values('6e148bd5-47f6-4022-b9da-07cfaa294f7a', false, NULL, '1991-07-05', NULL, '25508578', 'johndoe@email.com', 'John', '2024-06-07 18:47:17.367', NULL, 'Doe', 0, '478-256-2604', true, '2024-06-07 18:47:17.262', 'New Orleans', 'Apt. 114', 'North Ville', '1134', 'Louisiana', 'Bourbon Street', '70130', 0);
@@ -48,5 +47,3 @@ insert into shopping_carts (id, created_at, created_by_user_id, last_modified_at
 insert into shopping_carts (id, created_at, created_by_user_id, last_modified_at, last_modified_by_user_id, total_amount, total_items, version, customer_id) values('1b2c3d4e-5a6b-7c8d-9e0f-1a2b3c4d5e6f', '2025-09-24 14:26:00.000', NULL, '2025-09-24 14:26:00.000', NULL, 1000.00, 1, 0, 'f6a7b8c9-d0e1-f2a3-b4c5-d6e7f8a9b0c1');
 insert into shopping_cart_items (id, available, created_at, created_by_user_id, last_modified_at, last_modified_by_user_id, product_name, price, product_id, quantity, total_amount, version, shopping_cart_id) values('8c9a7d6e-5f4c-3b2a-1c0b-9d8e7f6a5b4c', true, '2025-09-24 14:27:00.000', NULL, '2025-09-24 14:27:00.000', NULL, 'Notebook X11', 1000.00, 'fffe6ec2-7103-48b3-8e4f-3b58e43fb75a', 2, 2000.00, 0, '4f31582a-66e6-4601-a9d3-ff608c2d4461');
 insert into shopping_cart_items (id, available, created_at, created_by_user_id, last_modified_at, last_modified_by_user_id, product_name, price, product_id, quantity, total_amount, version, shopping_cart_id) values('2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e', true, '2025-09-24 14:27:00.000', NULL, '2025-09-24 14:27:00.000', NULL, 'Notebook X11', 1000.00, 'fffe6ec2-7103-48b3-8e4f-3b58e43fb75a', 1, 1000.00, 0, '1b2c3d4e-5a6b-7c8d-9e0f-1a2b3c4d5e6f');
-
-set session_replication_role = 'origin';
