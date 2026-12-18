@@ -25,6 +25,9 @@ spring:
 
 algashop:
   integrations:
-    shipping.provider: "LOCAL"
-    rapidex.url: "http://localhost:8782"
-    product-catalog.url: "http://localhost:8783"
+    shipping:
+      provider: RAPIDEX
+    rapidex:
+      url: http://localhost:8782
+    product-catalog:
+      url: http://localhost:8783

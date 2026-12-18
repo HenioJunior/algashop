@@ -80,10 +80,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleException(Exception ex) {
-        logger.debug("Internal Server Error: " + ex.getMessage());
-        ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+        logger.error("An unexpected internal error occurred", ex);
+
+        ProblemDetail problemDetail =
+                ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+
         problemDetail.setTitle("Internal Server Error");
-        problemDetail.setDetail("An unexpected internal error ocurred.");
+        problemDetail.setDetail("An unexpected internal error occurred.");
         problemDetail.setType(URI.create("/errors/internal"));
 
         return problemDetail;

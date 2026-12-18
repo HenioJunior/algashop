@@ -1,27 +1,27 @@
 package com.henio.algashop.ordering.application.checkout;
 
-import com.henio.algashop.ordering.domain.model.commons.Money;
+import com.github.tomakehurst.wiremock.WireMockServer;
 import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
 import com.henio.algashop.ordering.domain.model.customer.Customers;
 import com.henio.algashop.ordering.domain.model.order.OrderId;
+import com.henio.algashop.ordering.domain.model.order.OrderStatus;
 import com.henio.algashop.ordering.domain.model.order.Orders;
-import com.henio.algashop.ordering.domain.model.order.shipping.ShippingCostService;
 import com.henio.algashop.ordering.domain.model.product.Product;
-import com.henio.algashop.ordering.domain.model.product.ProductCatalogService;
 import com.henio.algashop.ordering.domain.model.product.ProductTestDataBuilder;
 import io.hypersistence.tsid.TSID;
-import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.util.Optional;
 import java.util.UUID;
+
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static org.assertj.core.api.Assertions.assertThat;
+
 
 @SpringBootTest
 @Transactional
@@ -36,37 +36,114 @@ class BuyNowApplicationServiceIT {
     @Autowired
     private Customers customers;
 
-    @MockitoBean
-    private ProductCatalogService productCatalogService;
+    private WireMockServer rapidexWireMock;
+    private WireMockServer productCatalogWireMock;
 
-    @MockitoBean
-    private ShippingCostService shippingCostService;
 
     @BeforeEach
     public void setup() {
+        initWireMock();
+
         if (!customers.exists(CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID)) {
-            customers.add(CustomerTestDataBuilder.existingCustomer().build());
+            customers.add(
+                    CustomerTestDataBuilder.existingCustomer().build()
+            );
         }
+    }
+
+    @AfterEach
+    void tearDown() {
+        rapidexWireMock.stop();
+        productCatalogWireMock.stop();
     }
 
     @Test
     public void shouldBuyNow() {
-        Product product = ProductTestDataBuilder.aProduct().build();
+        Product product = ProductTestDataBuilder.aProduct()
+                .inStock(true)
+                .build();
         UUID productId = product.id().value();
-        Mockito.when(productCatalogService.ofId(product.id())).thenReturn(Optional.of(product));
 
-        Mockito.when(shippingCostService.calculate(Mockito.any(ShippingCostService.CalculationRequest.class)))
-                .thenReturn(new ShippingCostService.CalculationResult(
-                        new Money("10.00"),
-                        LocalDate.now().plusDays(3)
-                ));
+        stubProductCatalog(product);
+        stubRapidex();
 
         BuyNowInput input = BuyNowInputTestDataBuilder
-                .aBuyNowInput().productId(productId).build();
+                .aBuyNowInput()
+                .productId(productId)
+                .build();
 
         String orderId = buyNowApplicationService.buyNow(input);
 
-        Assertions.assertThat(orderId).isNotBlank();
-        Assertions.assertThat(orders.exists(new OrderId(TSID.from(orderId)))).isTrue();
+        OrderId createdOrderId = new OrderId(TSID.from(orderId));
+
+        assertThat(orders.ofId(createdOrderId))
+                .hasValueSatisfying(order -> {
+                    assertThat(order.status())
+                            .isEqualTo(OrderStatus.PLACED);
+
+                    assertThat(order.items())
+                            .hasSize(1);
+                });
+
+        productCatalogWireMock.verify(
+                getRequestedFor(urlEqualTo(
+                        "/api/v1/products/" + product.id().value()
+                ))
+        );
+
+        rapidexWireMock.verify(
+                postRequestedFor(urlEqualTo("/api/delivery-cost"))
+        );
+    }
+
+    private void initWireMock() {
+        rapidexWireMock = new WireMockServer(
+                options()
+                        .port(8782)
+                        .http2PlainDisabled(true)
+                        .globalTemplating(true)
+        );
+
+        productCatalogWireMock = new WireMockServer(
+                options()
+                        .port(8783)
+                        .http2PlainDisabled(true)
+                        .globalTemplating(true)
+        );
+
+        rapidexWireMock.start();
+        productCatalogWireMock.start();
+    }
+
+    private void stubProductCatalog(Product product) {
+        productCatalogWireMock.stubFor(
+                get(urlEqualTo(
+                        "/api/v1/products/" + product.id().value()
+                ))
+                        .willReturn(okJson("""
+                            {
+                                "id": "%s",
+                                "name": "Notebook",
+                                "brand": "Dell",
+                                "regularPrice": 1500.00,
+                                "salePrice": 1200.00,
+                                "inStock": true,
+                                "enabled": true,
+                                "description": "Notebook Dell"
+                            }
+                            """.formatted(product.id().value())))
+        );
+    }
+
+    private void stubRapidex() {
+        rapidexWireMock.stubFor(
+                post(urlEqualTo("/api/delivery-cost"))
+                        .willReturn(okJson("""
+                                {
+                                    "deliveryCost": 10.00,
+                                    "estimatedDaysToDeliver": 3
+                                }
+                                """))
+        );
     }
 }

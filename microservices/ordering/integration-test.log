@@ -1,0 +1,405 @@
+Initialized native services in: /home/henio/.gradle/native
+Initialized jansi services in: /home/henio/.gradle/native
+The client will now receive all logging from the daemon (pid: 3125). The daemon log file: /home/henio/.gradle/daemon/9.5.1/daemon-3125.out.log
+Starting 13th build in daemon [uptime: 59 mins 19.082 secs, performance: 100%, GC rate: 0.00/s, heap usage: 2% of 512 MiB, non-heap usage: 25% of 384 MiB]
+Using 16 worker leases.
+Operational build model parameters: {cachingModelBuilding=false, configurationCache=false, configurationCacheDisabledReason=null, configurationCacheParallelLoad=false, configurationCacheParallelStore=false, configureOnDemand=false, invalidateCoupledProjects=false, isolatedProjects=false, modelAsProjectDependency=false, modelBuilding=false, parallelModelBuilding=false, parallelProjectConfiguration=false, parallelProjectExecution=false, resilientModelBuilding=false}
+Now considering [/home/henio/workspace/algashop/microservices/ordering] as hierarchies to watch
+Watching the file system is configured to be enabled if available
+File system watching is active
+Starting Build
+Settings evaluated using settings file '/home/henio/workspace/algashop/microservices/ordering/settings.gradle'.
+Projects loaded. Root project using build file '/home/henio/workspace/algashop/microservices/ordering/build.gradle'.
+Included projects: [root project 'ordering']
+
+> Configure project :
+Evaluating root project 'ordering' using build file '/home/henio/workspace/algashop/microservices/ordering/build.gradle'.
+Resolved plugin [id: 'idea']
+Resolved plugin [id: 'java']
+Resolved plugin [id: 'org.springframework.boot', version: '4.0.7']
+Resolved plugin [id: 'io.spring.dependency-management', version: '1.1.7']
+Resolved plugin [id: 'org.springframework.cloud.contract', version: '5.0.3']
+Applying dependency management to configuration 'annotationProcessor' in project 'ordering'
+Applying dependency management to configuration 'apiElements' in project 'ordering'
+Applying dependency management to configuration 'archives' in project 'ordering'
+Applying dependency management to configuration 'bootArchives' in project 'ordering'
+Applying dependency management to configuration 'compileClasspath' in project 'ordering'
+Applying dependency management to configuration 'compileOnly' in project 'ordering'
+Applying dependency management to configuration 'default' in project 'ordering'
+Applying dependency management to configuration 'developmentOnly' in project 'ordering'
+Applying dependency management to configuration 'implementation' in project 'ordering'
+Applying dependency management to configuration 'mainSourceElements' in project 'ordering'
+Applying dependency management to configuration 'productionRuntimeClasspath' in project 'ordering'
+Applying dependency management to configuration 'runtimeClasspath' in project 'ordering'
+Applying dependency management to configuration 'runtimeElements' in project 'ordering'
+Applying dependency management to configuration 'runtimeOnly' in project 'ordering'
+Applying dependency management to configuration 'testAndDevelopmentOnly' in project 'ordering'
+Applying dependency management to configuration 'testAnnotationProcessor' in project 'ordering'
+Applying dependency management to configuration 'testCompileClasspath' in project 'ordering'
+Applying dependency management to configuration 'testCompileOnly' in project 'ordering'
+Applying dependency management to configuration 'testImplementation' in project 'ordering'
+Applying dependency management to configuration 'testResultsElementsForTest' in project 'ordering'
+Applying dependency management to configuration 'testRuntimeClasspath' in project 'ordering'
+Applying dependency management to configuration 'testRuntimeOnly' in project 'ordering'
+Applying dependency management to configuration 'contractTestImplementation' in project 'ordering'
+Applying dependency management to configuration 'contractTestCompileOnly' in project 'ordering'
+Applying dependency management to configuration 'contractTestCompileClasspath' in project 'ordering'
+Applying dependency management to configuration 'contractTestAnnotationProcessor' in project 'ordering'
+Applying dependency management to configuration 'contractTestRuntimeOnly' in project 'ordering'
+Applying dependency management to configuration 'contractTestRuntimeClasspath' in project 'ordering'
+Applying dependency management to configuration 'testResultsElementsForContractTest' in project 'ordering'
+Applying dependency management to configuration 'contractTestGeneratorRuntimeClasspath' in project 'ordering'
+Applying dependency management to configuration 'mockitoAgent' in project 'ordering'
+Applying dependency management to configuration 'openapiImplementation' in project 'ordering'
+Applying dependency management to configuration 'openapiCompileOnly' in project 'ordering'
+Applying dependency management to configuration 'openapiCompileClasspath' in project 'ordering'
+Applying dependency management to configuration 'openapiAnnotationProcessor' in project 'ordering'
+Applying dependency management to configuration 'openapiRuntimeOnly' in project 'ordering'
+Applying dependency management to configuration 'openapiRuntimeClasspath' in project 'ordering'
+All projects evaluated.
+Resolving global dependency management for project 'ordering'
+Excluding []
+Task name matched 'integrationTest'
+Selected primary task 'integrationTest' from project :
+Path for java installation '/usr/lib/jvm/openjdk-25' (Common Linux Locations) auto-detected does not contain a java executable
+Excluding []
+Excluding []
+Excluding []
+Excluding []
+Excluding [javax.validation:validation-api]
+Excluding []
+Excluding [javax.validation:validation-api]
+Excluding []
+Excluding []
+Tasks to be executed: [task ':compileJava', task ':compileOpenapiJava', task ':processOpenapiResources', task ':openapiClasses', task ':bundleOpenApi', task ':processResources', task ':classes', task ':compileTestJava', task ':processTestResources', task ':testClasses', task ':integrationTest']
+Tasks that were excluded: []
+Resolve mutations for :compileJava (Thread[#1217,Execution worker,5,main]) started.
+:compileJava (Thread[#1217,Execution worker,5,main]) started.
+
+> Task :compileJava UP-TO-DATE
+Custom actions are attached to task ':compileJava'.
+Caching disabled for task ':compileJava' because:
+  Build cache is disabled
+Skipping task ':compileJava' as it is up-to-date.
+Resolve mutations for :compileOpenapiJava (Thread[#1217,Execution worker,5,main]) started.
+:compileOpenapiJava (Thread[#1217,Execution worker,5,main]) started.
+
+> Task :compileOpenapiJava UP-TO-DATE
+Custom actions are attached to task ':compileOpenapiJava'.
+Caching disabled for task ':compileOpenapiJava' because:
+  Build cache is disabled
+Skipping task ':compileOpenapiJava' as it is up-to-date.
+Resolve mutations for :processOpenapiResources (Thread[#1217,Execution worker,5,main]) started.
+:processOpenapiResources (Thread[#1217,Execution worker,5,main]) started.
+
+> Task :processOpenapiResources NO-SOURCE
+Skipping task ':processOpenapiResources' as it has no source files and no previous output files.
+Resolve mutations for :openapiClasses (Thread[#1217,Execution worker,5,main]) started.
+:openapiClasses (Thread[#1217,Execution worker,5,main]) started.
+
+> Task :openapiClasses UP-TO-DATE
+Skipping task ':openapiClasses' as it has no actions.
+Resolve mutations for :bundleOpenApi (Thread[#1217,Execution worker,5,main]) started.
+:bundleOpenApi (Thread[#1217,Execution worker,5,main]) started.
+
+> Task :bundleOpenApi UP-TO-DATE
+Caching disabled for task ':bundleOpenApi' because:
+  Build cache is disabled
+  Gradle would require more information to cache this task
+Skipping task ':bundleOpenApi' as it is up-to-date.
+Resolve mutations for :processResources (Thread[#1217,Execution worker,5,main]) started.
+:processResources (Thread[#1217,Execution worker,5,main]) started.
+
+> Task :processResources UP-TO-DATE
+Caching disabled for task ':processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':processResources' as it is up-to-date.
+Resolve mutations for :classes (Thread[#1217,Execution worker,5,main]) started.
+:classes (Thread[#1216,included builds,5,main]) started.
+
+> Task :classes UP-TO-DATE
+Skipping task ':classes' as it has no actions.
+Resolve mutations for :compileTestJava (Thread[#1216,included builds,5,main]) started.
+:compileTestJava (Thread[#1216,included builds,5,main]) started.
+
+> Task :compileTestJava UP-TO-DATE
+Custom actions are attached to task ':compileTestJava'.
+Caching disabled for task ':compileTestJava' because:
+  Build cache is disabled
+Skipping task ':compileTestJava' as it is up-to-date.
+Resolve mutations for :processTestResources (Thread[#1216,included builds,5,main]) started.
+:processTestResources (Thread[#1216,included builds,5,main]) started.
+
+> Task :processTestResources UP-TO-DATE
+Caching disabled for task ':processTestResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':processTestResources' as it is up-to-date.
+Resolve mutations for :testClasses (Thread[#1216,included builds,5,main]) started.
+:testClasses (Thread[#1216,included builds,5,main]) started.
+
+> Task :testClasses UP-TO-DATE
+Skipping task ':testClasses' as it has no actions.
+Resolve mutations for :integrationTest (Thread[#1216,included builds,5,main]) started.
+:integrationTest (Thread[#1216,included builds,5,main]) started.
+Gradle Test Executor 19 started executing tests.
+
+> Task :integrationTest
+Caching disabled for task ':integrationTest' because:
+  Build cache is disabled
+Task ':integrationTest' is not up-to-date because:
+  Task.upToDateWhen is false.
+Starting process 'Gradle Test Executor 19'. Working directory: /home/henio/workspace/algashop/microservices/ordering Command: /usr/lib/jvm/java-25-openjdk-amd64/bin/java -Dorg.gradle.internal.worker.tmpdir=/home/henio/workspace/algashop/microservices/ordering/build/tmp/integrationTest/work -javaagent:/home/henio/.gradle/caches/modules-2/files-2.1/org.mockito/mockito-core/5.14.2/f7bf936008d7664e2002c3faf0c02071c8d10e7c/mockito-core-5.14.2.jar @/home/henio/.gradle/.tmp/gradle-worker-classpath15393574492347377627txt -Xmx512m -Dfile.encoding=UTF-8 -Duser.country -Duser.language=en -Duser.variant -ea worker.org.gradle.process.internal.worker.GradleWorkerMain 'Gradle Test Executor 19'
+Successfully started process 'Gradle Test Executor 19'
+
+OrderControllerIT STANDARD_OUT
+    10:53:49.660 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.henio.algashop.ordering.presentation.order.OrderControllerIT]: OrderControllerIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+    10:53:49.752 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.henio.algashop.ordering.OrderingApplication for test class com.henio.algashop.ordering.presentation.order.OrderControllerIT
+    10:53:49.796 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.henio.algashop.ordering.presentation.order.OrderControllerIT]: OrderControllerIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+    10:53:49.797 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.henio.algashop.ordering.OrderingApplication for test class com.henio.algashop.ordering.presentation.order.OrderControllerIT
+
+      .   ____          _            __ _ _
+     /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+    ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+     \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+      '  |____| .__|_| |_|_| |_\__, | / / / /
+     =========|_|==============|___/=/_/_/_/
+
+     :: Spring Boot ::                (v4.0.7)
+
+    2026-12-18T10:53:50.041-03:00  INFO 29885 --- [ordering] [    Test worker] c.h.a.o.p.order.OrderControllerIT        : Starting OrderControllerIT using Java 25.0.5.1 with PID 29885 (started by henio in /home/henio/workspace/algashop/microservices/ordering)
+    2026-12-18T10:53:50.042-03:00  INFO 29885 --- [ordering] [    Test worker] c.h.a.o.p.order.OrderControllerIT        : The following 3 profiles are active: "test", "base", "test-env"
+    2026-12-18T10:53:50.683-03:00  INFO 29885 --- [ordering] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+    2026-12-18T10:53:50.730-03:00  INFO 29885 --- [ordering] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 40 ms. Found 3 JPA repository interfaces.
+    2026-12-18T10:53:51.116-03:00  INFO 29885 --- [ordering] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+    2026-12-18T10:53:51.125-03:00  INFO 29885 --- [ordering] [    Test worker] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+    2026-12-18T10:53:51.126-03:00  INFO 29885 --- [ordering] [    Test worker] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+    2026-12-18T10:53:51.158-03:00  INFO 29885 --- [ordering] [    Test worker] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1002 ms
+    2026-12-18T10:53:51.389-03:00  INFO 29885 --- [ordering] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+    2026-12-18T10:53:51.474-03:00  INFO 29885 --- [ordering] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@57ac2910
+    2026-12-18T10:53:51.475-03:00  INFO 29885 --- [ordering] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+    2026-12-18T10:53:51.491-03:00  INFO 29885 --- [ordering] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:5432/ordering_test (PostgreSQL 17.12)
+    2026-12-18T10:53:51.526-03:00  INFO 29885 --- [ordering] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.015s)
+    2026-12-18T10:53:51.554-03:00  INFO 29885 --- [ordering] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 005
+    2026-12-18T10:53:51.557-03:00  INFO 29885 --- [ordering] [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+    2026-12-18T10:53:51.613-03:00  INFO 29885 --- [ordering] [    Test worker] o.f.c.i.c.SqlScriptCallbackFactory       : Executing SQL callback: afterMigrate - 
+    2026-12-18T10:53:51.713-03:00  INFO 29885 --- [ordering] [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+    2026-12-18T10:53:51.747-03:00  INFO 29885 --- [ordering] [    Test worker] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.19.Final
+    2026-12-18T10:53:51.959-03:00  INFO 29885 --- [ordering] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+    2026-12-18T10:53:52.005-03:00  INFO 29885 --- [ordering] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+    	Database JDBC URL [jdbc:postgresql://localhost:5432/ordering_test]
+    	Database driver: PostgreSQL JDBC Driver
+    	Database dialect: PostgreSQLDialect
+    	Database version: 17.12
+    	Default catalog/schema: ordering_test/public
+    	Autocommit mode: undefined/unknown
+    	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+    	JDBC fetch size: none
+    	Pool: DataSourceConnectionProvider
+    	Minimum pool size: undefined/unknown
+    	Maximum pool size: undefined/unknown
+    2026-12-18T10:53:52.706-03:00  INFO 29885 --- [ordering] [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+    2026-12-18T10:53:52.710-03:00  INFO 29885 --- [ordering] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+    2026-12-18T10:53:52.987-03:00  INFO 29885 --- [ordering] [    Test worker] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+    2026-12-18T10:53:53.864-03:00  WARN 29885 --- [ordering] [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+    2026-12-18T10:53:54.153-03:00  INFO 29885 --- [ordering] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 40415 (http) with context path '/'
+    2026-12-18T10:53:54.159-03:00  INFO 29885 --- [ordering] [    Test worker] c.h.a.o.p.order.OrderControllerIT        : Started OrderControllerIT in 4.334 seconds (process running for 5.451)
+    2026-12-18T10:53:54.162-03:00  WARN 29885 --- [ordering] [    Test worker] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+    2026-12-18T10:53:54.162-03:00  WARN 29885 --- [ordering] [    Test worker] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Gradle Test Executor 19 finished executing tests.
+2026-12-18T10:53:55.781-03:00  INFO 29885 --- [ordering] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-18T10:53:55.783-03:00  INFO 29885 --- [ordering] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-18T10:53:55.787-03:00  INFO 29885 --- [ordering] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-18T10:53:55.789-03:00  INFO 29885 --- [ordering] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-18T10:53:55.790-03:00  INFO 29885 --- [ordering] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+
+> Task :integrationTest FAILED
+
+OrderControllerIT > shouldCreateOrderUsingProduct_DTO() STANDARD_OUT
+    Rapidex before reset: 0
+    Product Catalog before reset: 2
+    Rapidex after reset: 0
+    Product Catalog after reset: 2
+    2026-12-18T10:53:55.383-03:00  INFO 29885 --- [ordering] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+    2026-12-18T10:53:55.383-03:00  INFO 29885 --- [ordering] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+    2026-12-18T10:53:55.384-03:00  INFO 29885 --- [ordering] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+    Hibernate: select cpe1_0.id,cpe1_0.address_city,cpe1_0.address_complement,cpe1_0.address_neighborhood,cpe1_0.address_number,cpe1_0.address_state,cpe1_0.address_street,cpe1_0.address_zip_code,cpe1_0.archived,cpe1_0.archived_at,cpe1_0.birth_date,cpe1_0.created_by_user_id,cpe1_0.document,cpe1_0.email,cpe1_0.first_name,cpe1_0.last_modified_at,cpe1_0.last_modified_by_user_id,cpe1_0.last_name,cpe1_0.loyalty_points,cpe1_0.phone,cpe1_0.promotion_notifications_allowed,cpe1_0.registered_at,cpe1_0.version from customers cpe1_0 where cpe1_0.id=?
+    2026-12-18T10:53:55.660-03:00 ERROR 29885 --- [ordering] [o-auto-1-exec-1] c.h.a.o.p.ApiExceptionHandler            : An unexpected internal error occurred
+
+    org.springframework.web.client.HttpClientErrorException$NotFound: 404 Not Found: "No response could be served as there are no stub mappings in this WireMock instance."
+    	at org.springframework.web.client.HttpClientErrorException.create(HttpClientErrorException.java:115) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.StatusHandler.createException(StatusHandler.java:132) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.StatusHandler.lambda$createDefaultStatusHandler$1(StatusHandler.java:107) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.StatusHandler.handle(StatusHandler.java:75) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.DefaultRestClient$DefaultResponseSpec.applyStatusHandlers(DefaultRestClient.java:943) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.DefaultRestClient$DefaultResponseSpec.lambda$readBody$0(DefaultRestClient.java:932) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.DefaultRestClient.readWithMessageConverters(DefaultRestClient.java:224) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.DefaultRestClient$DefaultResponseSpec.readBody(DefaultRestClient.java:931) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.DefaultRestClient$DefaultResponseSpec.lambda$body$1(DefaultRestClient.java:847) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.exchangeInternal(DefaultRestClient.java:617) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.exchange(DefaultRestClient.java:572) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.RestClient$RequestHeadersSpec.exchange(RestClient.java:747) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.DefaultRestClient$DefaultResponseSpec.executeAndExtract(DefaultRestClient.java:924) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.DefaultRestClient$DefaultResponseSpec.body(DefaultRestClient.java:847) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.client.support.RestClientAdapter.exchangeForBody(RestClientAdapter.java:76) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.service.invoker.HttpServiceMethod$ExchangeResponseFunction.lambda$create$4(HttpServiceMethod.java:448) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.service.invoker.HttpServiceMethod$ExchangeResponseFunction.execute(HttpServiceMethod.java:401) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.service.invoker.HttpServiceMethod.invoke(HttpServiceMethod.java:136) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.service.invoker.HttpServiceProxyFactory$HttpServiceMethodInterceptor.invoke(HttpServiceProxyFactory.java:300) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.8.jar:7.0.8]
+    	at org.springframework.aop.framework.JdkDynamicAopProxy.invoke(JdkDynamicAopProxy.java:222) ~[spring-aop-7.0.8.jar:7.0.8]
+    	at jdk.proxy3/jdk.proxy3.$Proxy230.calculate(Unknown Source) ~[na:na]
+    	at com.henio.algashop.ordering.infrastructure.shipping.client.rapidex.ShippingCostServiceRapidexImpl.calculate(ShippingCostServiceRapidexImpl.java:23) ~[main/:na]
+    	at com.henio.algashop.ordering.application.checkout.BuyNowApplicationService.calculateShippingCost(BuyNowApplicationService.java:89) ~[main/:na]
+    	at com.henio.algashop.ordering.application.checkout.BuyNowApplicationService.buyNow(BuyNowApplicationService.java:65) ~[main/:na]
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+    	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.8.jar:7.0.8]
+    	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.8.jar:7.0.8]
+    	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.8.jar:7.0.8]
+    	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.8.jar:7.0.8]
+    	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.8.jar:7.0.8]
+    	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.8.jar:7.0.8]
+    	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.8.jar:7.0.8]
+    	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:719) ~[spring-aop-7.0.8.jar:7.0.8]
+    	at com.henio.algashop.ordering.application.checkout.BuyNowApplicationService$$SpringCGLIB$$0.buyNow(<generated>) ~[main/:na]
+    	at com.henio.algashop.ordering.presentation.order.OrderController.createWithProduct(OrderController.java:45) ~[main/:na]
+    	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+    	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+    	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:252) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:184) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117) ~[spring-webmvc-7.0.8.jar:7.0.8]
+    	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:934) ~[spring-webmvc-7.0.8.jar:7.0.8]
+    	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:853) ~[spring-webmvc-7.0.8.jar:7.0.8]
+    	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:86) ~[spring-webmvc-7.0.8.jar:7.0.8]
+    	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963) ~[spring-webmvc-7.0.8.jar:7.0.8]
+    	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866) ~[spring-webmvc-7.0.8.jar:7.0.8]
+    	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1000) ~[spring-webmvc-7.0.8.jar:7.0.8]
+    	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:903) ~[spring-webmvc-7.0.8.jar:7.0.8]
+    	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:649) ~[tomcat-embed-core-11.0.22.jar:6.1]
+    	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:874) ~[spring-webmvc-7.0.8.jar:7.0.8]
+    	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710) ~[tomcat-embed-core-11.0.22.jar:6.1]
+    	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:128) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:53) ~[tomcat-embed-websocket-11.0.22.jar:11.0.22]
+    	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+    	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:165) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:77) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:492) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:113) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:83) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:72) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:341) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:397) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1272) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1801) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:946) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:480) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:57) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+    	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+
+    Request method:	POST
+    Request URI:	http://localhost:40415/api/v1/orders
+    Proxy:			<none>
+    Request params:	<none>
+    Query params:	<none>
+    Form params:	<none>
+    Path params:	<none>
+    Headers:		Accept=application/json
+    				Content-Type=application/vnd.order-with-product.v1+json; charset=ISO-8859-1
+    Cookies:		<none>
+    Multiparts:		<none>
+    Body:
+    {
+        "shipping": {
+            "recipient": {
+                "firstName": "John",
+                "lastName": "Doe",
+                "document": "255-08-0578",
+                "phone": "478-256-2604"
+            },
+            "address": {
+                "street": "Elm Street",
+                "number": "456",
+                "complement": "House A",
+                "neighborhood": "Central Park",
+                "city": "Springfield",
+                "state": "Illinois",
+                "zipCode": "62704"
+            }
+        },
+        "billing": {
+            "firstName": "Matt",
+            "lastName": "Damon",
+            "document": "123-45-6789",
+            "email": "matt.damon@email.com",
+            "phone": "123-321-1112",
+            "address": {
+                "street": "Amphitheatre Parkway",
+                "number": "1600",
+                "complement": "",
+                "neighborhood": "Mountain View",
+                "city": "Mountain View",
+                "state": "California",
+                "zipCode": "94043"
+            }
+        },
+        "productId": "fffe6ec2-7103-48b3-8e4f-3b58e43fb75a",
+        "customerId": "6e148bd5-47f6-4022-b9da-07cfaa294f7a",
+        "quantity": 2,
+        "paymentMethod": "CREDIT_CARD",
+        "creditCardId": "01a2896e-442e-7e9c-94a4-4cae555b7b7e"
+    }
+
+    HTTP/1.1 500 
+    Content-Type: application/problem+json
+    Transfer-Encoding: chunked
+    Date: Fri, 18 Dec 2026 13:53:55 GMT
+    Connection: close
+
+    {
+        "detail": "An unexpected internal error occurred.",
+        "instance": "/api/v1/orders",
+        "status": 500,
+        "title": "Internal Server Error",
+        "type": "/errors/internal"
+    }
+
+OrderControllerIT > shouldCreateOrderUsingProduct_DTO() FAILED
+    java.lang.AssertionError: 1 expectation failed.
+    Expected content-type "application/json" doesn't match actual content-type "application/problem+json".
+        at io.restassured.internal.ResponseSpecificationImpl$HamcrestAssertionClosure.validate(ResponseSpecificationImpl.groovy:527)
+        at io.restassured.internal.ResponseSpecificationImpl.validateResponseIfRequired(ResponseSpecificationImpl.groovy:725)
+        at io.restassured.internal.ResponseSpecificationImpl.contentType(ResponseSpecificationImpl.groovy:458)
+        at io.restassured.internal.ValidatableResponseOptionsImpl.contentType(ValidatableResponseOptionsImpl.java:226)
+        at com.henio.algashop.ordering.presentation.order.OrderControllerIT.shouldCreateOrderUsingProduct_DTO(OrderControllerIT.java:162)
+
+1 test completed, 1 failed
+Generating HTML test report...
+Finished generating test html results (0.002 secs) into: /home/henio/workspace/algashop/microservices/ordering/build/reports/tests/integrationTest
+Finished generating test XML results (0.0 secs) into: /home/henio/workspace/algashop/microservices/ordering/build/test-results/integrationTest
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':integrationTest'.
+> There were failing tests. See the report at: file:///home/henio/workspace/algashop/microservices/ordering/build/reports/tests/integrationTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 8s
+7 actionable tasks: 1 executed, 6 up-to-date
