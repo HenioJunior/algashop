@@ -31,3 +31,7 @@ algashop:
       url: http://localhost:8782
     product-catalog:
       url: http://localhost:8783
+
+logging:
+  level:
+    org.springframework.test.context.cache: TRACE

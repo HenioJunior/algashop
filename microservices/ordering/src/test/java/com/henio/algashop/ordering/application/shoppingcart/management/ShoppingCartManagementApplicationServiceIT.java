@@ -1,5 +1,6 @@
 package com.henio.algashop.ordering.application.shoppingcart.management;
 
+import com.github.tomakehurst.wiremock.WireMockServer;
 import com.henio.algashop.ordering.application.shoppingcart.notification.*;
 import com.henio.algashop.ordering.domain.model.commons.Money;
 import com.henio.algashop.ordering.domain.model.commons.Quantity;
@@ -10,39 +11,30 @@ import com.henio.algashop.ordering.domain.model.customer.exception.CustomerAlrea
 import com.henio.algashop.ordering.domain.model.customer.exception.CustomerNotFoundException;
 import com.henio.algashop.ordering.domain.model.product.*;
 import com.henio.algashop.ordering.domain.model.shared.IdGenerator;
-import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCart;
-import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCartId;
-import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCartItem;
-import com.henio.algashop.ordering.domain.model.shoppingcart.ShoppingCarts;
-import com.henio.algashop.ordering.domain.model.shoppingcart.event.ShoppingCartCreatedEvent;
-import com.henio.algashop.ordering.domain.model.shoppingcart.event.ShoppingCartEmptiedEvent;
-import com.henio.algashop.ordering.domain.model.shoppingcart.event.ShoppingCartItemAddedEvent;
-import com.henio.algashop.ordering.domain.model.shoppingcart.event.ShoppingCartItemRemovedEvent;
+import com.henio.algashop.ordering.domain.model.shoppingcart.*;
+import com.henio.algashop.ordering.domain.model.shoppingcart.event.*;
 import com.henio.algashop.ordering.domain.model.shoppingcart.exception.ShoppingCartNotFoundException;
-import com.henio.algashop.ordering.infrastructure.listener.shoppingcart.ShoppingCartEventListener;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static org.assertj.core.api.Assertions.*;
 
 @SpringBootTest
 @Transactional
+@RecordApplicationEvents
 class ShoppingCartManagementApplicationServiceIT {
 
-    @MockitoSpyBean
-    private ShoppingCartEventListener shoppingCartEventListener;
-
-    @MockitoBean
-    private ShoppingCartNotificationService shoppingCartNotificationService;
+    private static WireMockServer wireMockProductCatalog;
 
     @Autowired
     private ShoppingCartManagementApplicationService service;
@@ -53,56 +45,77 @@ class ShoppingCartManagementApplicationServiceIT {
     @Autowired
     private Customers customers;
 
+    @Autowired
+    private ApplicationEvents applicationEvents;
+
     @MockitoBean
-    private ProductCatalogService productCatalogService;
+    private ShoppingCartNotificationService shoppingCartNotificationService;
+
+    @BeforeAll
+    static void startWireMock() {
+        wireMockProductCatalog = new WireMockServer(
+                options()
+                        .port(8783)
+                        .http2PlainDisabled(true)
+                        .globalTemplating(true)
+        );
+
+        wireMockProductCatalog.start();
+    }
+
+    @BeforeEach
+    void setup() {
+        wireMockProductCatalog.resetAll();
+    }
+
+    @AfterAll
+    static void stopWireMock() {
+        if (wireMockProductCatalog != null) {
+            wireMockProductCatalog.stop();
+        }
+    }
 
     @Test
     void shouldAddItemToShoppingCartSuccessfully() {
-        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
-        customers.add(customer);
+        ShoppingCart shoppingCart = createShoppingCart();
 
-        ShoppingCart shoppingCart = ShoppingCart.startShopping(customer.id());
+        UUID productId = IdGenerator.generateTimeBasedUUID();
+        stubProduct(productId, true);
 
-        shoppingCarts.add(shoppingCart);
+        service.addItem(createItemInput(shoppingCart, productId, 2));
 
-        Product product = ProductTestDataBuilder.aProduct().inStock(true).build();
-        Mockito.when(productCatalogService.ofId(product.id())).thenReturn(Optional.of(product));
-
-        ShoppingCartItemInput input = ShoppingCartItemInput.builder()
-                .shoppingCartId(shoppingCart.id().value())
-                .productId(product.id().value())
-                .quantity(2)
-                .build();
-
-        service.addItem(input);
-
-        ShoppingCart updatedCart = shoppingCarts.ofId(shoppingCart.id()).orElseThrow();
+        ShoppingCart updatedCart = findShoppingCart(shoppingCart);
 
         assertThat(updatedCart.items())
                 .singleElement()
                 .satisfies(item -> {
-                    assertThat(item.productId()).isEqualTo(product.id());
-                    assertThat(item.quantity()).isEqualTo(new Quantity(2));
+                    assertThat(item.productId().value())
+                            .isEqualTo(productId);
+
+                    assertThat(item.quantity())
+                            .isEqualTo(new Quantity(2));
                 });
+
+        assertThat(applicationEvents.stream(
+                ShoppingCartItemAddedEvent.class))
+                .hasSize(1);
 
         Mockito.verify(shoppingCartNotificationService)
                 .notifyShoppingCartItemAdded(
                         Mockito.any(NotifyShoppingCartItemAddedInput.class)
                 );
-
-        Mockito.verify(shoppingCartEventListener)
-                .handleShoppingCartEvent(Mockito.any(ShoppingCartItemAddedEvent.class));
     }
 
     @Test
     void shouldThrowShoppingCartNotFoundExceptionWhenAddingItemToNonExistingShoppingCart() {
         UUID nonExistingCartId = IdGenerator.generateTimeBasedUUID();
-        Product product = ProductTestDataBuilder.aProduct().inStock(true).build();
-        Mockito.when(productCatalogService.ofId(product.id())).thenReturn(Optional.of(product));
+        UUID productId = IdGenerator.generateTimeBasedUUID();
+
+        stubProduct(productId, true);
 
         ShoppingCartItemInput input = ShoppingCartItemInput.builder()
                 .shoppingCartId(nonExistingCartId)
-                .productId(product.id().value())
+                .productId(productId)
                 .quantity(1)
                 .build();
 
@@ -112,20 +125,13 @@ class ShoppingCartManagementApplicationServiceIT {
 
     @Test
     void shouldThrowProductNotFoundExceptionWhenAddingNonExistingProduct() {
-        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
-        customers.add(customer);
-        ShoppingCart shoppingCart = ShoppingCart.startShopping(customer.id());
-        shoppingCarts.add(shoppingCart);
+        ShoppingCart shoppingCart = createShoppingCart();
 
-        UUID rawProductId = IdGenerator.generateTimeBasedUUID();
+        UUID productId = IdGenerator.generateTimeBasedUUID();
+        stubProductNotFound(productId);
 
-        Mockito.when(productCatalogService.ofId(Mockito.any())).thenReturn(Optional.empty());
-
-        ShoppingCartItemInput input = ShoppingCartItemInput.builder()
-                .shoppingCartId(shoppingCart.id().value())
-                .productId(rawProductId)
-                .quantity(1)
-                .build();
+        ShoppingCartItemInput input =
+                createItemInput(shoppingCart, productId, 1);
 
         assertThatExceptionOfType(ProductNotFoundException.class)
                 .isThrownBy(() -> service.addItem(input));
@@ -133,19 +139,13 @@ class ShoppingCartManagementApplicationServiceIT {
 
     @Test
     void shouldThrowProductOutOfStockExceptionWhenAddingOutOfStockProduct() {
-        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
-        customers.add(customer);
-        ShoppingCart shoppingCart = ShoppingCart.startShopping(customer.id());
-        shoppingCarts.add(shoppingCart);
+        ShoppingCart shoppingCart = createShoppingCart();
 
-        Product outOfStockProduct = ProductTestDataBuilder.aProduct().inStock(false).build();
-        Mockito.when(productCatalogService.ofId(outOfStockProduct.id())).thenReturn(Optional.of(outOfStockProduct));
+        UUID productId = IdGenerator.generateTimeBasedUUID();
+        stubProduct(productId, false);
 
-        ShoppingCartItemInput input = ShoppingCartItemInput.builder()
-                .shoppingCartId(shoppingCart.id().value())
-                .productId(outOfStockProduct.id().value())
-                .quantity(1)
-                .build();
+        ShoppingCartItemInput input =
+                createItemInput(shoppingCart, productId, 1);
 
         assertThatExceptionOfType(ProductOutOfStockException.class)
                 .isThrownBy(() -> service.addItem(input));
@@ -153,111 +153,80 @@ class ShoppingCartManagementApplicationServiceIT {
 
     @Test
     void shouldEmptyShoppingCartSuccessfully() {
-        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
-        customers.add(customer);
+        ShoppingCart shoppingCart = createShoppingCartWithItem();
 
-        ShoppingCart shoppingCart = ShoppingCart.startShopping(customer.id());
-        shoppingCarts.add(shoppingCart);
-
-        Product product = ProductTestDataBuilder.aProduct().inStock(true).build();
-        Mockito.when(productCatalogService.ofId(product.id())).thenReturn(Optional.of(product));
-
-        ShoppingCartItemInput input = ShoppingCartItemInput.builder()
-                .shoppingCartId(shoppingCart.id().value())
-                .productId(product.id().value())
-                .quantity(2)
-                .build();
-
-        service.addItem(input);
+        applicationEvents.clear();
 
         service.empty(shoppingCart.id().value());
 
-        ShoppingCart updatedCart = shoppingCarts.ofId(shoppingCart.id())
-                .orElseThrow();
+        ShoppingCart updatedCart = findShoppingCart(shoppingCart);
 
-        assertThat(updatedCart.items()).isEmpty();
-        assertThat(updatedCart.totalItems()).isEqualTo(Quantity.ZERO);
-        assertThat(updatedCart.totalAmount()).isEqualTo(Money.ZERO);
+        assertEmptyShoppingCart(updatedCart);
+
+        assertThat(applicationEvents.stream(
+                ShoppingCartEmptiedEvent.class))
+                .hasSize(1);
 
         Mockito.verify(shoppingCartNotificationService)
                 .notifyShoppingCartEmptied(
                         Mockito.any(NotifyShoppingCartEmptiedInput.class)
                 );
-
-        Mockito.verify(shoppingCartEventListener)
-                .handleShoppingCartEvent(
-                        Mockito.any(ShoppingCartEmptiedEvent.class)
-                );
     }
 
     @Test
     void shouldRemoveItemFromShoppingCartSuccessfully() {
-        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
-        customers.add(customer);
+        ShoppingCart shoppingCart = createShoppingCartWithItem();
 
-        ShoppingCart shoppingCart = ShoppingCart.startShopping(customer.id());
-        shoppingCarts.add(shoppingCart);
-
-        Product product = ProductTestDataBuilder.aProduct().inStock(true).build();
-        Mockito.when(productCatalogService.ofId(product.id())).thenReturn(Optional.of(product));
-
-        ShoppingCartItemInput input = ShoppingCartItemInput.builder()
-                .shoppingCartId(shoppingCart.id().value())
-                .productId(product.id().value())
-                .quantity(2)
-                .build();
-
-        service.addItem(input);
-
-        ShoppingCart cartWithItem = shoppingCarts.ofId(shoppingCart.id())
-                .orElseThrow();
+        ShoppingCart cartWithItem = findShoppingCart(shoppingCart);
 
         ShoppingCartItem item = cartWithItem.items()
                 .iterator()
                 .next();
+
+        applicationEvents.clear();
 
         service.removeItem(
                 shoppingCart.id().value(),
                 item.id().value()
         );
 
-        ShoppingCart updatedCart = shoppingCarts.ofId(shoppingCart.id())
-                .orElseThrow();
+        ShoppingCart updatedCart = findShoppingCart(shoppingCart);
 
-        assertThat(updatedCart.items()).isEmpty();
-        assertThat(updatedCart.totalItems()).isEqualTo(Quantity.ZERO);
-        assertThat(updatedCart.totalAmount()).isEqualTo(Money.ZERO);
+        assertEmptyShoppingCart(updatedCart);
+
+        assertThat(applicationEvents.stream(
+                ShoppingCartItemRemovedEvent.class))
+                .hasSize(1);
 
         Mockito.verify(shoppingCartNotificationService)
                 .notifyShoppingCartItemRemoved(
                         Mockito.any(NotifyShoppingCartItemRemovedInput.class)
                 );
-
-        Mockito.verify(shoppingCartEventListener)
-                .handleShoppingCartEvent(
-                        Mockito.any(ShoppingCartItemRemovedEvent.class)
-                );
     }
 
     @Test
     void shouldCreateNewShoppingCartForExistingCustomer() {
-        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
-        customers.add(customer);
+        Customer customer = createCustomer();
 
-        ShoppingCartId shoppingCartId = service.createNew(customer.id().value());
+        ShoppingCartId shoppingCartId =
+                service.createNew(customer.id().value());
 
-        Optional<ShoppingCart> createdCart = shoppingCarts.ofId(shoppingCartId);
-        assertThat(createdCart).isPresent();
-        assertThat(createdCart.get().customerId().value()).isEqualTo(customer.id().value());
-        assertThat(createdCart.get().isEmpty()).isTrue();
+        assertThat(shoppingCarts.ofId(shoppingCartId))
+                .hasValueSatisfying(cart -> {
+                    assertThat(cart.customerId())
+                            .isEqualTo(customer.id());
+
+                    assertThat(cart.isEmpty()).isTrue();
+                });
+
+        assertThat(applicationEvents.stream(
+                ShoppingCartCreatedEvent.class))
+                .hasSize(1);
 
         Mockito.verify(shoppingCartNotificationService)
                 .notifyShoppingCartCreated(
                         Mockito.any(NotifyShoppingCartCreatedInput.class)
                 );
-
-        Mockito.verify(shoppingCartEventListener)
-                .handleShoppingCartEvent(Mockito.any(ShoppingCartCreatedEvent.class));
     }
 
     @Test
@@ -268,13 +237,91 @@ class ShoppingCartManagementApplicationServiceIT {
 
     @Test
     void shouldThrowCustomerAlreadyHaveShoppingCartExceptionWhenCreatingNewShoppingCartForCustomerWithExistingCart() {
-        Customer customer = CustomerTestDataBuilder.brandNewCustomer().build();
-        customers.add(customer);
-        ShoppingCart existingCart = ShoppingCart.startShopping(customer.id());
-        shoppingCarts.add(existingCart);
+        ShoppingCart shoppingCart = createShoppingCart();
 
         assertThatExceptionOfType(CustomerAlreadyHaveShoppingCartException.class)
-                .isThrownBy(() -> service.createNew(customer.id().value()));
+                .isThrownBy(() ->
+                        service.createNew(shoppingCart.customerId().value()));
     }
 
+    private Customer createCustomer() {
+        Customer customer = CustomerTestDataBuilder
+                .brandNewCustomer()
+                .build();
+
+        customers.add(customer);
+
+        return customer;
+    }
+
+    private ShoppingCart createShoppingCart() {
+        Customer customer = createCustomer();
+
+        ShoppingCart shoppingCart =
+                ShoppingCart.startShopping(customer.id());
+
+        shoppingCarts.add(shoppingCart);
+
+        return shoppingCart;
+    }
+
+    private ShoppingCart createShoppingCartWithItem() {
+        ShoppingCart shoppingCart = createShoppingCart();
+
+        UUID productId = IdGenerator.generateTimeBasedUUID();
+
+        stubProduct(productId, true);
+
+        service.addItem(createItemInput(shoppingCart, productId, 2));
+
+        return shoppingCart;
+    }
+
+    private ShoppingCartItemInput createItemInput(
+            ShoppingCart shoppingCart,
+            UUID productId,
+            int quantity) {
+
+        return ShoppingCartItemInput.builder()
+                .shoppingCartId(shoppingCart.id().value())
+                .productId(productId)
+                .quantity(quantity)
+                .build();
+    }
+
+    private ShoppingCart findShoppingCart(ShoppingCart shoppingCart) {
+        return shoppingCarts.ofId(shoppingCart.id())
+                .orElseThrow();
+    }
+
+    private void assertEmptyShoppingCart(ShoppingCart shoppingCart) {
+        assertThat(shoppingCart.items()).isEmpty();
+        assertThat(shoppingCart.totalItems()).isEqualTo(Quantity.ZERO);
+        assertThat(shoppingCart.totalAmount()).isEqualTo(Money.ZERO);
+    }
+
+    private void stubProduct(UUID productId, boolean inStock) {
+        wireMockProductCatalog.stubFor(
+                get(urlEqualTo("/api/v1/products/" + productId))
+                        .willReturn(okJson("""
+                                {
+                                  "id": "%s",
+                                  "name": "Notebook",
+                                  "brand": "Dell",
+                                  "regularPrice": 1500.00,
+                                  "salePrice": 1200.00,
+                                  "inStock": %s,
+                                  "enabled": true,
+                                  "description": "Notebook Dell"
+                                }
+                                """.formatted(productId, inStock)))
+        );
+    }
+
+    private void stubProductNotFound(UUID productId) {
+        wireMockProductCatalog.stubFor(
+                get(urlEqualTo("/api/v1/products/" + productId))
+                        .willReturn(aResponse().withStatus(404))
+        );
+    }
 }

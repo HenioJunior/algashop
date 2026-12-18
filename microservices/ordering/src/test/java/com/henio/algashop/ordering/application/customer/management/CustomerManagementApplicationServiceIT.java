@@ -1,7 +1,6 @@
+
 package com.henio.algashop.ordering.application.customer.management;
 
-import com.henio.algashop.ordering.application.customer.notification.CustomerNotificationApplicationService;
-import com.henio.algashop.ordering.application.customer.notification.NotifyNewRegistrationInput;
 import com.henio.algashop.ordering.application.customer.query.CustomerOutput;
 import com.henio.algashop.ordering.application.customer.query.CustomerQueryService;
 import com.henio.algashop.ordering.domain.model.customer.CustomerId;
@@ -10,12 +9,11 @@ import com.henio.algashop.ordering.domain.model.customer.exception.CustomerAlrea
 import com.henio.algashop.ordering.domain.model.customer.exception.CustomerEmailIsInUseException;
 import com.henio.algashop.ordering.domain.model.customer.exception.CustomerNotFoundException;
 import com.henio.algashop.ordering.domain.model.shared.DomainException;
-import com.henio.algashop.ordering.infrastructure.listener.customer.CustomerEventListener;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -26,185 +24,206 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @Transactional
+@RecordApplicationEvents
 class CustomerManagementApplicationServiceIT {
 
-    @MockitoSpyBean
-    private CustomerEventListener customerEventListener;
-
-    @MockitoSpyBean
-    private CustomerNotificationApplicationService customerNotificationApplicationService;
+    private static final String NEW_EMAIL = "new@email.com";
 
     @Autowired
-    private CustomerManagementApplicationService customerManagementApplicationService;
+    private CustomerManagementApplicationService service;
 
     @Autowired
     private CustomerQueryService customerQueryService;
 
+    @Autowired
+    private ApplicationEvents applicationEvents;
+
     @Test
     void shouldGenerateNewCustomer() {
-        CustomerInput input = CustomerInputTestDataBuilder.aCustomer().build();
+        CustomerInput input = CustomerInputTestDataBuilder
+                .aCustomer()
+                .build();
 
-        CustomerId customerId = customerManagementApplicationService.create(input);
+        CustomerId customerId = service.create(input);
+
         assertThat(customerId).isNotNull();
 
-        CustomerOutput customerOutput = customerQueryService.findById(customerId.value());
+        CustomerOutput customer = findCustomer(customerId);
 
-        assertThat(customerOutput).extracting(
-                CustomerOutput::getId,
-                CustomerOutput::getFirstName,
-                CustomerOutput::getLastName,
-                CustomerOutput::getEmail,
-                CustomerOutput::getBirthDate
-        ).contains(
-                customerId.value(),
-                "John",
-                "Doe",
-                "johndoe2@email.com",
-                LocalDate.of(1991, 7,5)
-        );
-
-        assertThat(customerOutput.getRegisteredAt()).isNotNull();
-
-        Mockito.verify(customerEventListener)
-                .listen(Mockito.any(CustomerRegisteredEvent.class));
-
-        Mockito.verify(customerNotificationApplicationService)
-                .notifyNewRegistration(Mockito.any(NotifyNewRegistrationInput.class));
-    }
-
-    @Test
-    void shouldUpdateCustomer() {
-        CustomerInput customerInput = CustomerInputTestDataBuilder.aCustomer().email("johndoe2@email.com").build();
-        CustomerUpdateInput customerUpdate = CustomerUpdateInputTestDataBuilder.aCustomerUpdate().build();
-
-        CustomerId customerId = customerManagementApplicationService.create(customerInput);
-        assertThat(customerId).isNotNull();
-
-        customerManagementApplicationService.update(customerId.value(), customerUpdate);
-
-        CustomerOutput customerOutput = customerQueryService.findById(customerId.value());
-
-        assertThat(customerOutput)
+        assertThat(customer)
                 .extracting(
                         CustomerOutput::getId,
                         CustomerOutput::getFirstName,
                         CustomerOutput::getLastName,
                         CustomerOutput::getEmail,
                         CustomerOutput::getBirthDate
-                ).containsExactly(
+                )
+                .containsExactly(
+                        customerId.value(),
+                        "John",
+                        "Doe",
+                        "johndoe2@email.com",
+                        LocalDate.of(1991, 7, 5)
+                );
+
+        assertThat(customer.getRegisteredAt()).isNotNull();
+
+        assertThat(applicationEvents.stream(CustomerRegisteredEvent.class))
+                .hasSize(1);
+    }
+
+    @Test
+    void shouldUpdateCustomer() {
+        CustomerId customerId = createCustomer();
+
+        CustomerUpdateInput customerUpdate =
+                CustomerUpdateInputTestDataBuilder
+                        .aCustomerUpdate()
+                        .build();
+
+        service.update(customerId.value(), customerUpdate);
+
+        CustomerOutput customer = findCustomer(customerId);
+
+        assertThat(customer)
+                .extracting(
+                        CustomerOutput::getId,
+                        CustomerOutput::getFirstName,
+                        CustomerOutput::getLastName,
+                        CustomerOutput::getEmail,
+                        CustomerOutput::getBirthDate
+                )
+                .containsExactly(
                         customerId.value(),
                         "Matt",
                         "Damon",
                         "matt.damon@email.com",
-                        LocalDate.of(1991, 7,5)
+                        LocalDate.of(1991, 7, 5)
                 );
 
-        assertThat(customerOutput.getRegisteredAt()).isNotNull();
+        assertThat(customer.getRegisteredAt()).isNotNull();
     }
 
     @Test
     void shouldArchiveCustomer() {
-        CustomerInput customerInput = CustomerInputTestDataBuilder.aCustomer().build();
+        CustomerId customerId = createCustomer();
 
-        CustomerId customerId = customerManagementApplicationService.create(customerInput);
+        service.archive(customerId.value());
 
-        customerManagementApplicationService.archive(customerId.value());
+        CustomerOutput customer = findCustomer(customerId);
 
-        CustomerOutput customerOutput =
-                customerQueryService.findById(customerId.value());
+        assertThat(customer.getArchived()).isTrue();
+        assertThat(customer.getArchivedAt()).isNotNull();
 
-        assertThat(customerOutput).isNotNull();
-        assertThat(customerOutput.getArchived()).isTrue();
-        assertThat(customerOutput.getArchivedAt()).isNotNull();
+        assertThat(customer.getFirstName())
+                .isEqualTo("Anonymous");
 
-        assertThat(customerOutput.getFirstName()).isEqualTo("Anonymous");
-        assertThat(customerOutput.getLastName()).isEqualTo("Customer");
+        assertThat(customer.getLastName())
+                .isEqualTo("Customer");
 
-        assertThat(customerOutput.getBirthDate()).isNull();
-        assertThat(customerOutput.getPhone()).isNull();
-        assertThat(customerOutput.getDocument()).isNull();
+        assertThat(customer.getBirthDate()).isNull();
+        assertThat(customer.getPhone()).isNull();
+        assertThat(customer.getDocument()).isNull();
 
-        assertThat(customerOutput.getEmail())
+        assertThat(customer.getEmail())
                 .endsWith("@anonymous.invalid");
 
-        assertThat(customerOutput.getPromotionNotificationsAllowed())
+        assertThat(customer.getPromotionNotificationsAllowed())
                 .isFalse();
     }
 
     @Test
     void shouldThrowExceptionWhenArchivingNonExistingCustomer() {
-        assertThatThrownBy(() -> customerManagementApplicationService.archive(UUID.randomUUID()))
+        UUID nonExistingCustomerId = UUID.randomUUID();
+
+        assertThatThrownBy(() ->
+                service.archive(nonExistingCustomerId))
                 .isInstanceOf(CustomerNotFoundException.class);
     }
 
     @Test
     void shouldThrowExceptionWhenArchivingAlreadyArchivedCustomer() {
-        CustomerInput customerInput = CustomerInputTestDataBuilder.aCustomer().build();
+        CustomerId customerId = createArchivedCustomer();
 
-        CustomerId customerId = customerManagementApplicationService.create(customerInput);
+        assertThat(findCustomer(customerId).getArchived())
+                .isTrue();
 
-        customerManagementApplicationService.archive(customerId.value());
-
-        CustomerOutput customerOutput =
-                customerQueryService.findById(customerId.value());
-
-        assertThat(customerOutput.getArchived()).isTrue();
-
-        assertThatThrownBy(() -> customerManagementApplicationService.archive(customerId.value()))
+        assertThatThrownBy(() ->
+                service.archive(customerId.value()))
                 .isInstanceOf(CustomerAlreadyArchivedException.class);
     }
 
     @Test
     void shouldSuccessfullyChangeEmail() {
-        CustomerInput customerInput = CustomerInputTestDataBuilder.aCustomer().build();
+        CustomerId customerId = createCustomer();
 
-        CustomerId customerId = customerManagementApplicationService.create(customerInput);
+        service.changeEmail(customerId.value(), NEW_EMAIL);
 
-        customerManagementApplicationService.changeEmail(customerId.value(), "new@email.com");
-
-        CustomerOutput customerOutput =
-                customerQueryService.findById(customerId.value());
-
-        assertThat(customerOutput.getEmail()).isEqualTo("new@email.com");
+        assertThat(findCustomer(customerId).getEmail())
+                .isEqualTo(NEW_EMAIL);
     }
 
     @Test
     void shouldThrowExceptionWhenChangingEmailOfNonExistingCustomer() {
-        assertThatThrownBy(() -> customerManagementApplicationService.changeEmail(UUID.randomUUID(), "new@email.com"))
+        UUID nonExistingCustomerId = UUID.randomUUID();
+
+        assertThatThrownBy(() ->
+                service.changeEmail(nonExistingCustomerId, NEW_EMAIL))
                 .isInstanceOf(CustomerNotFoundException.class);
     }
 
     @Test
     void shouldThrowExceptionWhenChangingEmailOfArchivedCustomer() {
-        CustomerInput customerInput = CustomerInputTestDataBuilder.aCustomer().build();
+        CustomerId customerId = createArchivedCustomer();
 
-        CustomerId customerId = customerManagementApplicationService.create(customerInput);
-
-        customerManagementApplicationService.archive(customerId.value());
-
-        assertThatThrownBy(() -> customerManagementApplicationService.changeEmail(customerId.value(), "new@email.com"))
+        assertThatThrownBy(() ->
+                service.changeEmail(customerId.value(), NEW_EMAIL))
                 .isInstanceOf(CustomerAlreadyArchivedException.class);
     }
 
     @Test
     void shouldThrowExceptionWhenChangingEmailWithInvalidFormat() {
-        CustomerInput customerInput = CustomerInputTestDataBuilder.aCustomer().build();
+        CustomerId customerId = createCustomer();
 
-        CustomerId customerId = customerManagementApplicationService.create(customerInput);
-
-        assertThatThrownBy(() -> customerManagementApplicationService
-                .changeEmail(customerId.value(), "email.com"))
+        assertThatThrownBy(() ->
+                service.changeEmail(customerId.value(), "email.com"))
                 .isInstanceOf(DomainException.class);
     }
 
     @Test
     void shouldThrowExceptionWhenEmailIsInUse() {
-        CustomerInput customerInput = CustomerInputTestDataBuilder.aCustomer().build();
+        CustomerId customerId = createCustomer();
 
-        CustomerId customerId = customerManagementApplicationService.create(customerInput);
-
-        assertThatThrownBy(() -> customerManagementApplicationService
-                .changeEmail(customerId.value(), "johndoe@email.com"))
+        assertThatThrownBy(() ->
+                service.changeEmail(
+                        customerId.value(),
+                        "johndoe@email.com"
+                ))
                 .isInstanceOf(CustomerEmailIsInUseException.class);
+    }
+
+    private CustomerId createCustomer() {
+        CustomerInput input = CustomerInputTestDataBuilder
+                .aCustomer()
+                .email("johndoe2@email.com")
+                .build();
+
+        CustomerId customerId = service.create(input);
+
+        assertThat(customerId).isNotNull();
+
+        return customerId;
+    }
+
+    private CustomerId createArchivedCustomer() {
+        CustomerId customerId = createCustomer();
+
+        service.archive(customerId.value());
+
+        return customerId;
+    }
+
+    private CustomerOutput findCustomer(CustomerId customerId) {
+        return customerQueryService.findById(customerId.value());
     }
 }

@@ -12,24 +12,19 @@ import com.henio.algashop.ordering.domain.model.order.event.OrderReadyEvent;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import java.time.OffsetDateTime;
-import java.util.UUID;
 
-@SpringBootTest
+@SpringJUnitConfig(CustomerEventListener.class)
 class CustomerEventListenerIT {
 
     @Autowired
     private ApplicationEventPublisher applicationEventPublisher;
 
-    @MockitoSpyBean
-    private CustomerEventListener customerEventListener;
-
-    @MockitoSpyBean
+    @MockitoBean
     private CustomerNotificationApplicationService notificationApplicationService;
 
     @MockitoBean
@@ -37,38 +32,38 @@ class CustomerEventListenerIT {
 
     @Test
     void shouldListenOrderReadyEvent() {
-        applicationEventPublisher.publishEvent(
-                new OrderReadyEvent(
-                        new OrderId(),
-                        new CustomerId(),
-                        OffsetDateTime.now()
-                ));
+        OrderId orderId = new OrderId();
+        CustomerId customerId = new CustomerId();
 
-        Mockito.verify(customerEventListener)
-                .listen(Mockito.any(OrderReadyEvent.class));
+        OrderReadyEvent event = new OrderReadyEvent(
+                orderId,
+                customerId,
+                OffsetDateTime.now()
+        );
+
+        applicationEventPublisher.publishEvent(event);
 
         Mockito.verify(loyaltyPointsApplicationService)
                 .addLoyaltyPoints(
-                        Mockito.any(UUID.class),
-                        Mockito.any(String.class)
+                        customerId.value(),
+                        orderId.value().toString()
                 );
     }
 
     @Test
     void shouldListenCustomerRegisteredEvent() {
-        applicationEventPublisher.publishEvent(new CustomerRegisteredEvent(
+        CustomerRegisteredEvent event = new CustomerRegisteredEvent(
                 new CustomerId(),
                 OffsetDateTime.now(),
                 new FullName("John", "Doe"),
                 new Email("test@test.com")
-        ));
+        );
 
-        Mockito.verify(customerEventListener)
-                .listen(Mockito.any(CustomerRegisteredEvent.class));
+        applicationEventPublisher.publishEvent(event);
 
         Mockito.verify(notificationApplicationService)
-                .notifyNewRegistration(Mockito
-                        .any(NotifyNewRegistrationInput.class));
+                .notifyNewRegistration(
+                        Mockito.any(NotifyNewRegistrationInput.class)
+                );
     }
-
 }

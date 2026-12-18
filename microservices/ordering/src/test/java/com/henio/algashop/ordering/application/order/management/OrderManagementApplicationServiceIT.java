@@ -1,7 +1,7 @@
+
 package com.henio.algashop.ordering.application.order.management;
 
-import com.henio.algashop.ordering.application.customer.loyaltypoints.CustomerLoyaltyPointsApplicationService;
-import com.henio.algashop.ordering.application.order.notification.*;
+import com.henio.algashop.ordering.application.customer.query.CustomerQueryService;
 import com.henio.algashop.ordering.domain.model.customer.CustomerTestDataBuilder;
 import com.henio.algashop.ordering.domain.model.customer.Customers;
 import com.henio.algashop.ordering.domain.model.order.*;
@@ -10,32 +10,23 @@ import com.henio.algashop.ordering.domain.model.order.event.OrderPaidEvent;
 import com.henio.algashop.ordering.domain.model.order.event.OrderReadyEvent;
 import com.henio.algashop.ordering.domain.model.order.exception.OrderNotFoundException;
 import com.henio.algashop.ordering.domain.model.order.exception.OrderStatusCannotBeChangedException;
-import com.henio.algashop.ordering.infrastructure.listener.order.OrderEventListener;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
-
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 @SpringBootTest
 @Transactional
+@RecordApplicationEvents
 class OrderManagementApplicationServiceIT {
-
-    @MockitoSpyBean
-    private OrderEventListener orderEventListener;
-
-    @MockitoSpyBean
-    private OrderNotificationService orderNotificationService;
-
-    @MockitoSpyBean
-    private CustomerLoyaltyPointsApplicationService customerLoyaltyPointsApplicationService;
 
     @Autowired
     private OrderManagementApplicationService service;
@@ -46,157 +37,164 @@ class OrderManagementApplicationServiceIT {
     @Autowired
     private Customers customers;
 
+    @Autowired
+    private CustomerQueryService customerQueryService;
+
+    @Autowired
+    private ApplicationEvents applicationEvents;
+
     @BeforeEach
-    public void setup() {
+    void setup() {
         if (!customers.exists(CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID)) {
-            customers.add(CustomerTestDataBuilder.existingCustomer().build());
+            customers.add(
+                    CustomerTestDataBuilder.existingCustomer().build()
+            );
         }
     }
 
     @Test
     void shouldCancelOrderSuccessfully() {
-        Order order = OrderTestDataBuilder.anOrder().build();
+        Order order = createOrder(OrderStatus.PLACED);
 
-        orders.add(order);
+        applicationEvents.clear();
 
         service.cancel(order.id().toString());
 
-        Optional<Order> updatedOrder = orders.ofId(order.id());
-
-        assertThat(updatedOrder)
-                .isPresent()
-                .get()
-                .satisfies(updated -> {
-                    Assertions.assertThat(updated.status())
+        assertThat(orders.ofId(order.id()))
+                .hasValueSatisfying(updated -> {
+                    assertThat(updated.status())
                             .isEqualTo(OrderStatus.CANCELED);
 
-                    Assertions.assertThat(updated.canceledAt())
+                    assertThat(updated.canceledAt())
                             .isNotNull();
                 });
 
-        Mockito.verify(orderNotificationService)
-                .notifyOrder(
-                        Mockito.any(NotifyOrderCanceledInput.class)
-                );
-
-        Mockito.verify(orderEventListener)
-                .handleOrder(Mockito.any(OrderCanceledEvent.class));
+        assertThat(applicationEvents.stream(OrderCanceledEvent.class))
+                .hasSize(1);
     }
 
     @Test
     void shouldThrowOrderNotFoundExceptionWhenCancellingNonExistingOrder() {
         String nonExistingOrderId = new OrderId().toString();
 
-        Assertions.assertThatExceptionOfType(OrderNotFoundException.class)
+        assertThatExceptionOfType(OrderNotFoundException.class)
                 .isThrownBy(() -> service.cancel(nonExistingOrderId));
     }
 
     @Test
     void shouldThrowOrderStatusCannotBeChangedExceptionWhenCancellingAlreadyCanceledOrder() {
-        Order order = OrderTestDataBuilder.anOrder().status(OrderStatus.CANCELED).build();
-        orders.add(order);
+        Order order = createOrder(OrderStatus.CANCELED);
 
-        Assertions.assertThatExceptionOfType(OrderStatusCannotBeChangedException.class)
+        assertThatExceptionOfType(OrderStatusCannotBeChangedException.class)
                 .isThrownBy(() -> service.cancel(order.id().toString()));
     }
 
     @Test
     void shouldMarkOrderAsPaidSuccessfully() {
-        Order order = OrderTestDataBuilder.anOrder().status(OrderStatus.PLACED).build();
-        orders.add(order);
+        Order order = createOrder(OrderStatus.PLACED);
+
+        applicationEvents.clear();
 
         service.markAsPaid(order.id().toString());
 
-        Optional<Order> updatedOrder = orders.ofId(order.id());
+        assertThat(orders.ofId(order.id()))
+                .hasValueSatisfying(updated -> {
+                    assertThat(updated.status())
+                            .isEqualTo(OrderStatus.PAID);
 
-        assertThat(updatedOrder).isPresent();
-        assertThat(updatedOrder.get().status()).isEqualTo(OrderStatus.PAID);
-        assertThat(updatedOrder.get().paidAt()).isNotNull();
+                    assertThat(updated.paidAt())
+                            .isNotNull();
+                });
 
-        Mockito.verify(orderNotificationService)
-                .notifyOrder(
-                        Mockito.any(NotifyOrderPaidInput.class)
-                );
-
-        Mockito.verify(orderEventListener)
-                .handleOrder(Mockito.any(OrderPaidEvent.class));
+        assertThat(applicationEvents.stream(OrderPaidEvent.class))
+                .hasSize(1);
     }
 
     @Test
     void shouldThrowOrderNotFoundExceptionWhenMarkingNonExistingOrderAsPaid() {
         String nonExistingOrderId = new OrderId().toString();
 
-        Assertions.assertThatExceptionOfType(OrderNotFoundException.class)
+        assertThatExceptionOfType(OrderNotFoundException.class)
                 .isThrownBy(() -> service.markAsPaid(nonExistingOrderId));
     }
 
-    @Test
-    void shouldThrowOrderStatusCannotBeChangedExceptionWhenMarkingAlreadyPaidOrderAsPaid() {
-        Order order = OrderTestDataBuilder.anOrder().status(OrderStatus.PAID).build();
-        orders.add(order);
+    @ParameterizedTest
+    @EnumSource(
+            value = OrderStatus.class,
+            names = {"PAID", "CANCELED"}
+    )
+    void shouldThrowOrderStatusCannotBeChangedExceptionWhenMarkingOrderAsPaid(
+            OrderStatus status) {
 
-        Assertions.assertThatExceptionOfType(OrderStatusCannotBeChangedException.class)
-                .isThrownBy(() -> service.markAsPaid(order.id().toString()));
-    }
+        Order order = createOrder(status);
 
-    @Test
-    void shouldThrowOrderStatusCannotBeChangedExceptionWhenMarkingCanceledOrderAsPaid() {
-        Order order = OrderTestDataBuilder.anOrder().status(OrderStatus.CANCELED).build();
-        orders.add(order);
-
-        Assertions.assertThatExceptionOfType(OrderStatusCannotBeChangedException.class)
+        assertThatExceptionOfType(OrderStatusCannotBeChangedException.class)
                 .isThrownBy(() -> service.markAsPaid(order.id().toString()));
     }
 
     @Test
     void shouldMarkOrderAsReadySuccessfully() {
-        Order order = OrderTestDataBuilder.anOrder().status(OrderStatus.PAID).build();
-        orders.add(order);
+        Order order = createOrder(OrderStatus.PAID);
+
+        var customerId = order.customerId().value();
+
+        var previousLoyaltyPoints = customerQueryService
+                .findById(customerId)
+                .getLoyaltyPoints();
+
+        applicationEvents.clear();
 
         service.markAsReady(order.id().toString());
 
-        Optional<Order> updatedOrder = orders.ofId(order.id());
+        assertThat(orders.ofId(order.id()))
+                .hasValueSatisfying(updated -> {
+                    assertThat(updated.status())
+                            .isEqualTo(OrderStatus.READY);
 
-        assertThat(updatedOrder).isPresent();
-        assertThat(updatedOrder.get().status()).isEqualTo(OrderStatus.READY);
-        assertThat(updatedOrder.get().readyAt()).isNotNull();
+                    assertThat(updated.readyAt())
+                            .isNotNull();
+                });
 
-        Mockito.verify(orderNotificationService)
-                .notifyOrder(
-                        Mockito.any(NotifyOrderReadyInput.class)
-                );
+        assertThat(applicationEvents.stream(OrderReadyEvent.class))
+                .hasSize(1);
 
-        Mockito.verify(orderEventListener)
-                .handleOrder(Mockito.any(OrderReadyEvent.class));
+        var updatedLoyaltyPoints = customerQueryService
+                .findById(customerId)
+                .getLoyaltyPoints();
 
-        Mockito.verify(customerLoyaltyPointsApplicationService)
-                .addLoyaltyPoints(order.customerId().value(), order.id().toString());
+        assertThat(updatedLoyaltyPoints)
+                .isGreaterThan(previousLoyaltyPoints);
     }
 
     @Test
     void shouldThrowOrderNotFoundExceptionWhenMarkingNonExistingOrderAsReady() {
         String nonExistingOrderId = new OrderId().toString();
 
-        Assertions.assertThatExceptionOfType(OrderNotFoundException.class)
+        assertThatExceptionOfType(OrderNotFoundException.class)
                 .isThrownBy(() -> service.markAsReady(nonExistingOrderId));
     }
 
-    @Test
-    void shouldThrowOrderStatusCannotBeChangedExceptionWhenMarkingAlreadyReadyOrderAsReady() {
-        Order order = OrderTestDataBuilder.anOrder().status(OrderStatus.READY).build();
-        orders.add(order);
+    @ParameterizedTest
+    @EnumSource(
+            value = OrderStatus.class,
+            names = {"READY", "PLACED"}
+    )
+    void shouldThrowOrderStatusCannotBeChangedExceptionWhenMarkingOrderAsReady(
+            OrderStatus status) {
 
-        Assertions.assertThatExceptionOfType(OrderStatusCannotBeChangedException.class)
+        Order order = createOrder(status);
+
+        assertThatExceptionOfType(OrderStatusCannotBeChangedException.class)
                 .isThrownBy(() -> service.markAsReady(order.id().toString()));
     }
 
-    @Test
-    void shouldThrowOrderStatusCannotBeChangedExceptionWhenMarkingPlacedOrderAsReady() {
-        Order order = OrderTestDataBuilder.anOrder().status(OrderStatus.PLACED).build();
+    private Order createOrder(OrderStatus status) {
+        Order order = OrderTestDataBuilder.anOrder()
+                .status(status)
+                .build();
+
         orders.add(order);
 
-        Assertions.assertThatExceptionOfType(OrderStatusCannotBeChangedException.class)
-                .isThrownBy(() -> service.markAsReady(order.id().toString()));
+        return order;
     }
-
 }
