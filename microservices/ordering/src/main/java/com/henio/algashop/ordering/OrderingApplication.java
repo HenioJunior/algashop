@@ -8,7 +8,7 @@ import java.util.TimeZone;
 @SpringBootApplication
 public class OrderingApplication {
 
-	public static void main(String[] args) {
+	static void main(String[] args) {
 		TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
 		SpringApplication.run(OrderingApplication.class, args);
 	}

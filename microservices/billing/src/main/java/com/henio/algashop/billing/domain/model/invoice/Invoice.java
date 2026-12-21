@@ -158,6 +158,7 @@ public class Invoice extends AbstractAuditableAggregateRoot<Invoice> {
         }
         this.paidAt = OffsetDateTime.now();
         this.status = InvoiceStatus.PAID;
+        this.expiresAt = null;
         this.registerEvent(new InvoicePaidEvent(this.id, this.customerId, this.orderId, this.paidAt));
     }
 
@@ -172,6 +173,7 @@ public class Invoice extends AbstractAuditableAggregateRoot<Invoice> {
         this.cancelReason = cancelReason;
         this.canceledAt = OffsetDateTime.now();
         this.status = InvoiceStatus.CANCELED;
+        this.expiresAt = null;
         this.registerEvent(new InvoiceCanceledEvent(this.id, this.customerId, this.orderId, this.canceledAt));
     }
 
