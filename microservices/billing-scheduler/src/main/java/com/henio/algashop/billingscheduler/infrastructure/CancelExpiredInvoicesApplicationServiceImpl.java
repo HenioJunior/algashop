@@ -3,6 +3,7 @@ package com.henio.algashop.billingscheduler.infrastructure;
 import com.henio.algashop.billingscheduler.application.CancelExpiredInvoicesApplicationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.PreparedStatementSetter;
 import org.springframework.jdbc.core.RowMapper;
@@ -23,17 +24,30 @@ public class CancelExpiredInvoicesApplicationServiceImpl implements CancelExpire
 
     private static final String UNPAID_STATUS = "UNPAID";
 
+    private static final String CANCEL_STATUS = "CANCELED";
+    private static final String CANCEL_REASON = "Invoice expired";
+
     private static final String SELECT_EXPIRED_INVOICES_SQL = String.format("""
             select id, expires_at
             from invoices i
-            where i.expires_at <= NOW() - INTERVAL '%d days'
+            where i.expires_at <= now() - interval '%d days'
               and i.status = ?
             """, EXPIRED_SINCE.toDays());
+
+    private static final String UPDATE_INVOICE_STATUS_SQL = """
+                update invoices
+                set status = ?,
+                    canceled_at = now(),
+                    cancel_reason = ?
+                where id = ?
+            """;
 
     @Override
     public void cancelExpiredInvoices() {
         List<UUID> invoiceIds = fetchExpiredInvoices();
         log.info("Found {} expired invoices", invoiceIds.size());
+        int totalCanceledInvoices = cancelInvoices(invoiceIds);
+        log.info("Task - {} invoices canceled", totalCanceledInvoices);
     }
 
     private List<UUID> fetchExpiredInvoices() {
@@ -42,5 +56,19 @@ public class CancelExpiredInvoicesApplicationServiceImpl implements CancelExpire
         RowMapper<UUID> mapper = (rs, _) -> rs.getObject("id", UUID.class);
 
         return jdbcOperations.query(SELECT_EXPIRED_INVOICES_SQL, preparedStatementSetter, mapper);
+    }
+
+    private int cancelInvoices(List<UUID> invoiceIds) {
+        int updatedInvoices = 0;
+        for (UUID invoiceId : invoiceIds) {
+            try {
+                jdbcOperations.update(UPDATE_INVOICE_STATUS_SQL, CANCEL_STATUS, CANCEL_REASON, invoiceId);
+                updatedInvoices++;
+                log.info("Task - Invoice canceled ID {}", invoiceId);
+            } catch (DataAccessException e) {
+                log.error("Task - Failed to cancel invoice with ID {}", invoiceId, e);
+            }
+        }
+        return updatedInvoices;
     }
 }
